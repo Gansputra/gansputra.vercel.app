@@ -7,7 +7,6 @@ import {
   Send,
   CheckCircle,
   Mail,
-  MessageSquare,
   ArrowUpRight,
   Clock,
   Copy,
@@ -29,8 +28,6 @@ export const ContactSection = () => {
   });
 
   const contactEmail = "contact.gansputra@gmail.com";
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || siteConfig.links.whatsapp;
 
   // Live WIB / Jakarta Clock
   useEffect(() => {
@@ -84,18 +81,22 @@ export const ContactSection = () => {
         setFormData({ name: "", email: "", message: "" });
         setTimeout(() => setIsSubmitted(false), 5000);
       } else {
-        const waMessage = `Hi Ganang, my name is ${formData.name} (${formData.email}). %0A%0AMessage: ${formData.message}`;
-        window.open(
-          `https://wa.me/${whatsappNumber}?text=${waMessage}`,
-          "_blank"
+        const mailtoSubject = encodeURIComponent(
+          `Portfolio Inquiry from ${formData.name}`
         );
+        const mailtoBody = encodeURIComponent(
+          `Hi Ganang,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+        );
+        window.location.href = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
       }
     } catch {
-      const waMessage = `Hi Ganang, my name is ${formData.name} (${formData.email}). %0A%0AMessage: ${formData.message}`;
-      window.open(
-        `https://wa.me/${whatsappNumber}?text=${waMessage}`,
-        "_blank"
+      const mailtoSubject = encodeURIComponent(
+        `Portfolio Inquiry from ${formData.name}`
       );
+      const mailtoBody = encodeURIComponent(
+        `Hi Ganang,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+      );
+      window.location.href = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
     } finally {
       setIsSubmitting(false);
     }
@@ -301,43 +302,35 @@ export const ContactSection = () => {
               </div>
             </div>
 
-            {/* Bento Card 3: Direct Social Links */}
             {/* Bento Card 3: Instant Chat & DM */}
             <div className="p-6 rounded-3xl bg-card/85 border border-border/80 shadow-xl backdrop-blur-xl flex flex-col gap-3">
               <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
                 Direct Messaging
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a
-                  href={`https://wa.me/${whatsappNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3.5 rounded-2xl bg-card/60 hover:bg-card border border-border/80 hover:border-emerald-500/40 text-foreground flex items-center justify-between transition-all group backdrop-blur-md shadow-sm"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform">
-                      <MessageSquare size={14} />
-                    </div>
-                    <span className="text-xs font-semibold tracking-wide">WhatsApp</span>
+              <a
+                href={siteConfig.links.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-4 rounded-2xl bg-card/60 hover:bg-card border border-border/80 hover:border-pink-500/40 text-foreground flex items-center justify-between transition-all group backdrop-blur-md shadow-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 group-hover:scale-110 transition-transform">
+                    <Instagram size={17} />
                   </div>
-                  <ArrowUpRight size={14} className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </a>
-
-                <a
-                  href={siteConfig.links.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3.5 rounded-2xl bg-card/60 hover:bg-card border border-border/80 hover:border-pink-500/40 text-foreground flex items-center justify-between transition-all group backdrop-blur-md shadow-sm"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-pink-500/10 flex items-center justify-center text-pink-400 group-hover:scale-110 transition-transform">
-                      <Instagram size={14} />
-                    </div>
-                    <span className="text-xs font-semibold tracking-wide">Instagram DM</span>
+                  <div>
+                    <span className="text-xs font-semibold tracking-wide block">
+                      Instagram Direct Message
+                    </span>
+                    <span className="text-[10px] font-mono text-muted-foreground">
+                      @gans.putra_ • Direct inquiries & chat
+                    </span>
                   </div>
-                  <ArrowUpRight size={14} className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </a>
-              </div>
+                </div>
+                <ArrowUpRight
+                  size={15}
+                  className="text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
+              </a>
             </div>
           </motion.div>
         </div>
