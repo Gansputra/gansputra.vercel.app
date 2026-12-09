@@ -1,166 +1,196 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, Variants } from "framer-motion";
-import { Button } from "@/components/ui/Button";
-import { ChevronDown, ArrowUpRight, Play, Sparkles, Code2, Film } from "lucide-react";
+import React, { useState } from "react";
+import Image from "next/image";
+import { ArrowRight, Layers } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
+import { usePersona, PersonaMode } from "@/context/PersonaContext";
+import { selectedWorks } from "@/data/selectedWorks";
 import { cn } from "@/lib/utils";
-import { useTheme } from "next-themes";
+
+type HoveredCol = "gstrafx" | "gexvex" | "gansputra" | null;
+
+interface PortalColumn {
+  id: Exclude<PersonaMode, "unified">;
+  index: string;
+  handle: string;
+  disciplineTag: string;
+  role: string;
+  description: string;
+  image: string;
+  accentColor: string;
+  workFilter: "gfx" | "amv" | "dev";
+  countLabel: string;
+}
+
+const PORTAL_COLUMNS: PortalColumn[] = [
+  {
+    id: "gstrafx",
+    index: "01",
+    handle: "GSTRAFX",
+    disciplineTag: "GFX • Posters",
+    role: "Visual Artist",
+    description:
+      "High-contrast anime & automotive posters, editorial typography, and graphic identity.",
+    image: "/images/gfx/gojogfx.png",
+    accentColor: "#E85D2A",
+    workFilter: "gfx",
+    countLabel: "6 Works",
+  },
+  {
+    id: "gansputra",
+    index: "02",
+    handle: "GANSPUTRA",
+    disciplineTag: "Web • Fullstack",
+    role: "Developer",
+    description:
+      "Functional web tools and interfaces engineered with Next.js, TypeScript, and Python/Flask.",
+    image: "/profile.png",
+    accentColor: "#F28C28",
+    workFilter: "dev",
+    countLabel: "3 Projects",
+  },
+  {
+    id: "gexvex",
+    index: "03",
+    handle: "GEXVEX",
+    disciplineTag: "AMV • After Effects",
+    role: "Video Editor",
+    description:
+      "Cinematic Anime Music Videos, velocity flow synchronization, and VFX compositing.",
+    image: "/images/gfx/sukunagfx.png",
+    accentColor: "#D92D3A",
+    workFilter: "amv",
+    countLabel: "3 Films • @gexvexedit",
+  },
+];
 
 export const HeroSection = () => {
-  const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  const { setActiveSection } = useActiveSection();
+  const { goToWorksWithFilter } = useActiveSection();
+  const { persona, setPersona } = usePersona();
+  const [hoveredCol, setHoveredCol] = useState<HoveredCol>(null);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const activeCol: HoveredCol =
+    hoveredCol ?? (persona !== "unified" ? persona : null);
 
-  const isDark = mounted && theme === "dark";
-
-  const scrollTo = (id: string) => {
-    setActiveSection(id);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+  const handleEnterPortal = (col: PortalColumn) => {
+    setPersona(col.id);
+    goToWorksWithFilter(col.workFilter);
   };
 
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 24 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
-    },
+  const handleEnterUnified = () => {
+    setPersona("unified");
+    goToWorksWithFilter("all");
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center pt-24 pb-16 px-6 relative overflow-hidden">
-      <motion.div
-        className="relative z-10 text-center max-w-4xl mx-auto flex flex-col items-center"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
+    <section
+      id="hero"
+      aria-label="Choose Identity Portal"
+      className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-11 sm:pb-12 flex flex-col relative overflow-hidden"
+    >
+      {/* 3-Column Interactive Portal (1/3 • 1/3 • 1/3 — Hover to Expand) */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row w-full">
+        {PORTAL_COLUMNS.map((col, idx) => {
+          const isFocused = activeCol === col.id;
+          const isOtherFocused = activeCol !== null && activeCol !== col.id;
+
+          return (
+            <div
+              key={col.id}
+              onMouseEnter={() => setHoveredCol(col.id)}
+              onMouseLeave={() => setHoveredCol(null)}
+              onClick={() => handleEnterPortal(col)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleEnterPortal(col);
+                }
+              }}
+              aria-label={`Enter ${col.handle} — ${col.role}`}
+              className={cn(
+                "group relative flex-1 min-h-0 flex flex-col justify-between p-5 sm:p-8 lg:p-10 cursor-pointer overflow-hidden transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                idx < PORTAL_COLUMNS.length - 1 &&
+                  "border-b lg:border-b-0 lg:border-r border-border",
+                isFocused && "lg:flex-[1.65]",
+                isOtherFocused && "lg:flex-[0.75]"
+              )}
+            >
+              {/* Subtle Artwork Backdrop */}
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute inset-0 transition-opacity duration-500",
+                  isFocused ? "opacity-28" : "opacity-12"
+                )}
+              >
+                <Image
+                  src={col.image}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className={cn(
+                    "object-cover object-center transition-transform duration-700 group-hover:scale-105",
+                    isFocused && "scale-105"
+                  )}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/55" />
+              </div>
+
+              {/* Top Micro-Label */}
+              <div className="relative z-10 flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em]">
+                <span className="font-semibold" style={{ color: col.accentColor }}>
+                  {col.index} / Identity
+                </span>
+                <span className="text-muted-foreground">{col.disciplineTag}</span>
+              </div>
+
+              {/* Lower-Mid Identity Block */}
+              <div className="relative z-10 mt-auto mb-2 sm:mb-6 py-2 space-y-2 sm:space-y-3 max-w-md">
+                <h1 className="font-display font-bold uppercase text-[clamp(1.75rem,3.6vw,3.6rem)] leading-[0.92] tracking-[-0.04em] text-foreground transition-transform duration-300 group-hover:translate-x-1">
+                  {col.handle}
+                </h1>
+                <p
+                  className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.18em]"
+                  style={{ color: col.accentColor }}
+                >
+                  {col.role}
+                </p>
+                <p className="hidden sm:block text-xs lg:text-sm text-muted-foreground leading-relaxed">
+                  {col.description}
+                </p>
+              </div>
+
+              {/* Bottom Enter Action */}
+              <div className="relative z-10 flex items-center justify-between pt-2.5 border-t border-border/70">
+                <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em] text-foreground group-hover:text-primary transition-colors flex items-center gap-2 font-semibold">
+                  <span>Enter {col.handle}</span>
+                  <ArrowRight
+                    size={13}
+                    className="transition-transform duration-200 group-hover:translate-x-1.5"
+                  />
+                </span>
+                <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                  {col.countLabel}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Floating Center Unified Archive Shortcut (Desktop) */}
+      <button
+        type="button"
+        onClick={handleEnterUnified}
+        className="hidden lg:inline-flex items-center gap-2 px-4 py-2 bg-background/95 border border-border hover:border-primary text-[10px] font-mono uppercase tracking-[0.18em] text-foreground hover:text-primary transition-colors absolute bottom-16 left-1/2 -translate-x-1/2 z-20 cursor-pointer shadow-lg"
       >
-        {/* Prestige Subtitle / Pill Badge */}
-        <motion.div
-          variants={itemVariants}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-card/80 border border-border/70 backdrop-blur-md mb-8 shadow-sm"
-        >
-          <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-          <span className="text-[11px] md:text-xs font-mono font-semibold tracking-[0.2em] uppercase text-muted-foreground">
-            Fullstack Developer & Motion Artist
-          </span>
-        </motion.div>
-
-        {/* Main Display Headline */}
-        <motion.h1
-          variants={itemVariants}
-          className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-foreground mb-6 tracking-tighter leading-[0.95] uppercase"
-        >
-          CRAFTING <br />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-foreground to-secondary animate-gradient-x">
-            DIGITAL EXPERIENCES
-          </span>
-          <br /> & MOTION ART
-        </motion.h1>
-
-        {/* Value Proposition Description */}
-        <motion.p
-          variants={itemVariants}
-          className="text-foreground/70 text-base sm:text-lg md:text-xl max-w-2xl mb-10 leading-relaxed font-normal"
-        >
-          I'm <span className="font-semibold text-foreground">Gansputra</span>. Bridging high-performance modern web engineering with cinematic video editing and graphic identity.
-        </motion.p>
-
-        {/* Action Buttons */}
-        <motion.div
-          variants={itemVariants}
-          className="flex flex-wrap items-center justify-center gap-4 w-full"
-        >
-          <Button
-            size="lg"
-            variant="secondary"
-            onClick={() => scrollTo("projects")}
-            className="group relative cursor-pointer px-8 py-3.5 shadow-neon hover:shadow-neon/80"
-          >
-            <Code2 size={18} className="text-primary-foreground group-hover:rotate-12 transition-transform" />
-            <span>Explore Projects</span>
-            <ArrowUpRight size={16} className="text-primary-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </Button>
-
-          <Button
-            size="lg"
-            variant="outline"
-            onClick={() => scrollTo("amvs")}
-            className="group relative cursor-pointer px-8 py-3.5 bg-card/50 backdrop-blur-md border-border/80 hover:border-primary/50"
-          >
-            <Film size={18} className="text-primary group-hover:scale-110 transition-transform" />
-            <span>Watch AMVs</span>
-          </Button>
-
-          <Button
-            size="lg"
-            variant="ghost"
-            onClick={() => scrollTo("contact")}
-            className="group relative cursor-pointer px-6 py-3.5 hover:bg-card/40"
-          >
-            <span>Let's Talk</span>
-          </Button>
-        </motion.div>
-
-        {/* Micro Stats Bar */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-14 pt-8 border-t border-border/40 grid grid-cols-3 gap-6 sm:gap-12 text-center"
-        >
-          <div>
-            <div className="text-2xl sm:text-3xl font-black text-foreground">3+</div>
-            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-muted-foreground mt-1">Years Editing</div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-black text-primary">Next.js</div>
-            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-muted-foreground mt-1">Tech Stack</div>
-          </div>
-          <div>
-            <div className="text-2xl sm:text-3xl font-black text-foreground">100%</div>
-            <div className="text-[10px] sm:text-xs font-mono uppercase tracking-wider text-muted-foreground mt-1">Audio Reactive</div>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* Smooth Scroll to Explore Indicator */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
-        className="mt-12 flex flex-col items-center justify-center cursor-pointer group"
-        onClick={() => scrollTo("amvs")}
-      >
-        <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/70 group-hover:text-primary transition-colors mb-2">
-          Scroll To Explore
-        </span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-          className="w-5 h-9 rounded-full border border-border/70 flex items-start justify-center p-1.5 group-hover:border-primary transition-colors"
-        >
-          <div className="w-1 h-2 rounded-full bg-primary" />
-        </motion.div>
-      </motion.div>
-    </div>
+        <Layers size={12} className="text-primary" />
+        <span>Explore All ({selectedWorks.length})</span>
+      </button>
+    </section>
   );
 };

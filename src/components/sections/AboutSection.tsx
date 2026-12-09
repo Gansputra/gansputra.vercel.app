@@ -1,209 +1,140 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence, Variants } from "framer-motion";
-import { User, Code, Palette, Zap } from "lucide-react";
-import { cn } from "@/lib/utils";
+import React from "react";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { useActiveSection } from "@/context/ActiveSectionContext";
+import { usePersona } from "@/context/PersonaContext";
 
 export const AboutSection = () => {
-  const skills = [
+  const { goToIndex } = useActiveSection();
+  const { persona } = usePersona();
+
+  const disciplines = [
     {
-      icon: <Code size={20} />,
-      title: "Fullstack Architecture",
-      desc: "Engineering high-performance web applications with Next.js, React, TypeScript, and modern backend logic.",
+      index: "01",
+      title: "Video Editor",
+      timeline: "2023 — Present • 3+ Years",
+      desc: "After Effects storytelling, velocity flow synchronization, VFX compositing, and cinematic color grading.",
     },
     {
-      icon: <Palette size={20} />,
-      title: "Cinematic Motion & AMV",
-      desc: "3+ years of After Effects video storytelling, flow synchronization, complex VFX, and color grading.",
+      index: "02",
+      title: "Visual Artist",
+      timeline: "2023 — Present • 3+ Years",
+      desc: "High-contrast anime & automotive posters, editorial typography, and visual systems for digital creators.",
     },
     {
-      icon: <Zap size={20} />,
-      title: "Creative Art & Graphic Identity",
-      desc: "Designing bold anime posters, typography, and visual assets tailored for creators and brands.",
+      index: "03",
+      title: "Developer",
+      timeline: "2025 — Present • 1+ Years",
+      desc: "Engineering responsive, maintainable web applications with Next.js, React, TypeScript, and Python/Flask.",
     },
   ];
-
-  const stats = [
-    { label: "AMV & Video Editing", value: "3+ Years", timeline: "2023 — Present", color: "text-primary" },
-    { label: "Software Engineering", value: "1+ Years", timeline: "2025 — Present", color: "text-secondary" },
-    { label: "Digital Art & GFX", value: "3+ Years", timeline: "2023 — Present", color: "text-foreground" },
-  ];
-
-  const [currentStat, setCurrentStat] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentStat((prev) => (prev + 1) % stats.length);
-    }, 3800);
-    return () => clearInterval(timer);
-  }, [stats.length]);
-
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-      },
-    },
-  };
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
 
   return (
-    <div className="py-24 px-6 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left: Avatar with Ambient Halo & Floating Badges */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            viewport={{ once: true }}
-            className="relative flex items-center justify-center p-4"
-          >
-            {/* Ambient Multi-Hue Ring */}
-            <div className="absolute inset-4 bg-gradient-to-tr from-primary/30 via-secondary/20 to-primary/10 rounded-full blur-3xl opacity-70 animate-pulse pointer-events-none" />
-
-            <div className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-square rounded-full p-3 bg-card/60 backdrop-blur-2xl border border-border/80 shadow-2xl flex items-center justify-center">
-              <div className="w-full h-full rounded-full overflow-hidden relative bg-black/40 border border-white/10 group">
-                <motion.img
-                  src="/profile.png"
-                  alt="Gansputra Profile"
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.6 }}
-                  className="w-full h-full object-cover scale-105"
-                />
-              </div>
-
-              {/* Floating Code Badge */}
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-3 right-6 px-4 py-2 bg-card/90 backdrop-blur-xl rounded-2xl border border-border shadow-neon flex items-center gap-2"
-              >
-                <Code className="text-primary" size={18} />
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">Developer</span>
-              </motion.div>
-
-              {/* Floating Motion Badge */}
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                className="absolute -bottom-3 left-6 px-4 py-2 bg-card/90 backdrop-blur-xl rounded-2xl border border-border shadow-neon flex items-center gap-2"
-              >
-                <Palette className="text-secondary" size={18} />
-                <span className="text-xs font-mono font-bold uppercase tracking-wider text-foreground">Motion Artist</span>
-              </motion.div>
+    <section
+      id="about"
+      aria-label="Practice and Biography"
+      className="w-screen h-full flex-shrink-0 pt-16 pb-12 px-5 sm:px-8 lg:px-12 flex items-center"
+    >
+      <div
+        data-inner-scroll
+        className="max-w-[1440px] mx-auto w-full max-h-full overflow-y-auto no-scrollbar py-6 sm:py-8"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left: Editorial Circular Portrait */}
+          <div className="lg:col-span-5 flex flex-col items-center gap-4">
+            <div className="relative w-full max-w-[340px] sm:max-w-[380px] aspect-square rounded-full bg-card border border-border overflow-hidden">
+              <Image
+                src="/profile.png"
+                alt="Gansputra Portrait"
+                fill
+                sizes="(max-width: 1024px) 80vw, 380px"
+                className="object-cover scale-[1.03]"
+              />
             </div>
-          </motion.div>
+            <div className="flex items-center gap-3 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="text-foreground font-semibold">Gansputra</span>
+              <span className="text-border">•</span>
+              <span className="text-primary font-bold">Jakarta, ID</span>
+            </div>
+          </div>
 
-          {/* Right: Bio & Experience Metrics */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            className="flex flex-col"
-          >
-            <motion.div variants={itemVariants} className="mb-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono font-semibold uppercase tracking-wider">
-                <User size={14} />
-                <span>Biography & Vision</span>
-              </div>
-            </motion.div>
-
-            <motion.h2
-              variants={itemVariants}
-              className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground mb-6 tracking-tighter uppercase leading-tight"
-            >
-              Behind the Lens <br />& the Code
-            </motion.h2>
-
-            <motion.p
-              variants={itemVariants}
-              className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-8 max-w-xl"
-            >
-              I&apos;m <span className="text-foreground font-semibold">Gansputra</span>, a multidisciplinary creative bridging software engineering with cinematic digital art. My journey began with a passion for video storytelling and kinetic editing, which evolved into building responsive, scalably architected web experiences.
-            </motion.p>
-
-            {/* Rotating Stats Bento Card */}
-            <motion.div
-              variants={itemVariants}
-              className="mb-8 p-6 rounded-3xl bg-card/80 border border-border/80 shadow-xl backdrop-blur-xl relative overflow-hidden"
-            >
-              <div className="flex items-center gap-5">
-                <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary flex-shrink-0">
-                  <Zap size={24} />
-                </div>
-
-                <div className="flex-1">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentStat}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.4 }}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                    >
-                      <div>
-                        <div className={cn("text-2xl sm:text-3xl font-black tracking-tight", stats[currentStat].color)}>
-                          {stats[currentStat].value}
-                        </div>
-                        <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground font-semibold">
-                          {stats[currentStat].label}
-                        </div>
-                      </div>
-
-                      <div className="sm:text-right">
-                        <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest block">
-                          Timeline
-                        </span>
-                        <span className="text-xs font-mono font-medium text-foreground">
-                          {stats[currentStat].timeline}
-                        </span>
-                      </div>
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Core Competencies List */}
+          {/* Right: Editorial Biography & Three-Discipline Matrix */}
+          <div className="lg:col-span-7 flex flex-col justify-between gap-6">
             <div className="space-y-4">
-              {skills.map((skill, i) => (
-                <motion.div
-                  key={i}
-                  variants={itemVariants}
-                  whileHover={{ x: 6 }}
-                  className="flex items-start gap-4 p-4 rounded-2xl bg-card/40 hover:bg-card/80 border border-border/50 hover:border-primary/40 transition-all duration-300"
+              <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em] text-primary">
+                <span>03 / Practice</span>
+                <span className="h-[1px] w-10 bg-border" aria-hidden="true" />
+                <span className="text-muted-foreground">
+                  {persona === "gstrafx"
+                    ? "gstrafx / GFX"
+                    : persona === "gexvex"
+                    ? "GexVex / AMV"
+                    : persona === "gansputra"
+                    ? "Gansputra / Dev"
+                    : "Biography"}
+                </span>
+              </div>
+
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-foreground leading-[0.98]">
+                Behind the Lens
+                <br />
+                &amp; the Code.
+              </h2>
+
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
+                I&apos;m <span className="text-foreground font-semibold">Gansputra</span>, a
+                multidisciplinary creative bridging software engineering with cinematic
+                digital art. My journey began with video storytelling and kinetic
+                editing, which evolved into building responsive, cleanly architected
+                web experiences.
+              </p>
+            </div>
+
+            {/* Three Disciplines List */}
+            <div className="border-t border-border">
+              {disciplines.map((item) => (
+                <div
+                  key={item.index}
+                  className="py-3.5 sm:py-4 border-b border-border grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-baseline"
                 >
-                  <div className="p-3 bg-muted rounded-xl text-primary flex-shrink-0 mt-0.5">
-                    {skill.icon}
+                  <div className="sm:col-span-5 flex items-baseline gap-3">
+                    <span className="text-[11px] font-mono font-bold text-primary">
+                      {item.index}
+                    </span>
+                    <div>
+                      <h3 className="font-display font-bold text-sm sm:text-base text-foreground">
+                        {item.title}
+                      </h3>
+                      <span className="block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5">
+                        {item.timeline}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold text-foreground text-sm sm:text-base mb-1">
-                      {skill.title}
-                    </h4>
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                      {skill.desc}
-                    </p>
-                  </div>
-                </motion.div>
+                  <p className="sm:col-span-7 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
               ))}
             </div>
-          </motion.div>
+
+            <div className="flex items-center justify-between pt-1">
+              <button
+                type="button"
+                onClick={() => goToIndex(3)}
+                className="group inline-flex items-center gap-2.5 text-xs font-mono font-semibold uppercase tracking-[0.16em] text-foreground hover:text-primary transition-colors cursor-pointer"
+              >
+                <span>Proceed to Inquiries</span>
+                <ArrowRight
+                  size={14}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
+                />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

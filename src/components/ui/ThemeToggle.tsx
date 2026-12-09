@@ -1,49 +1,34 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
-import { motion } from "framer-motion";
+
+const emptySubscribe = () => () => {};
 
 export const ThemeToggle = () => {
-    const { theme, setTheme } = useTheme();
-    const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-    // Avoid hydration mismatch
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+  if (!mounted) {
+    return <div className="h-9 w-9 border border-border" aria-hidden="true" />;
+  }
 
-    if (!mounted) return null;
+  const isDark = resolvedTheme === "dark";
 
-    return (
-        <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="relative h-10 w-10 flex items-center justify-center rounded-xl bg-card border border-border hover:border-primary/50 transition-all duration-300 group shadow-lg"
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-            <motion.div
-                initial={false}
-                animate={{
-                    rotate: theme === "dark" ? 0 : 180,
-                    scale: theme === "dark" ? 1 : 0,
-                    opacity: theme === "dark" ? 1 : 0,
-                }}
-                className="absolute"
-            >
-                <Moon className="w-5 h-5 text-primary" />
-            </motion.div>
-            <motion.div
-                initial={false}
-                animate={{
-                    rotate: theme === "light" ? 0 : -180,
-                    scale: theme === "light" ? 1 : 0,
-                    opacity: theme === "light" ? 1 : 0,
-                }}
-                className="absolute"
-            >
-                <Sun className="w-5 h-5 text-primary" />
-            </motion.div>
-        </button>
-    );
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="h-9 w-9 flex items-center justify-center border border-border text-foreground hover:border-primary hover:text-primary transition-colors duration-200 cursor-pointer"
+      title={`Switch to ${isDark ? "light" : "dark"} mode`}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+    >
+      {isDark ? <Sun size={15} /> : <Moon size={15} />}
+    </button>
+  );
 };

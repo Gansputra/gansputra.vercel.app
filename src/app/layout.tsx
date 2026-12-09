@@ -1,20 +1,31 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Plus_Jakarta_Sans, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/siteConfig";
 import { Navbar } from "@/components/layout/Navbar";
+import { HorizontalFooterRail } from "@/components/layout/HorizontalFooterRail";
+import { InitialLoader } from "@/components/layout/InitialLoader";
 import { Providers } from "@/components/layout/Providers";
-import { CustomCursor } from "@/components/ui/CustomCursor";
-import { MouseGlow } from "@/components/ui/MouseGlow";
 
-const inter = Inter({
-  variable: "--font-inter",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  display: "swap",
 });
 
-const outfit = Outfit({
-  variable: "--font-outfit",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -54,34 +65,24 @@ export const metadata: Metadata = {
   },
 };
 
-import { InitialLoader } from "@/components/layout/InitialLoader";
-
-import { AudioVisualizer } from "@/components/ui/AudioVisualizer";
-
-import { MusicThemeProvider } from "@/context/MusicThemeContext";
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth overflow-x-hidden" suppressHydrationWarning>
+    <html lang="en" className="overflow-hidden" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${outfit.variable} font-sans bg-[#0a0a0a] text-white antialiased selection:bg-primary selection:text-black overflow-x-hidden min-h-screen w-full relative`}
+        className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans bg-background text-foreground antialiased selection:bg-primary selection:text-primary-foreground overflow-hidden h-[100dvh] w-screen relative`}
       >
         <Providers>
-          <MusicThemeProvider>
-            <InitialLoader>
-              <CustomCursor />
-              <MouseGlow />
-              <Navbar />
-              <AudioVisualizer />
-              <main className="relative w-full min-h-screen">
-                {children}
-              </main>
-            </InitialLoader>
-          </MusicThemeProvider>
+          <InitialLoader>
+            <Navbar />
+            <main className="relative w-full h-full overflow-hidden">
+              {children}
+            </main>
+            <HorizontalFooterRail />
+          </InitialLoader>
         </Providers>
       </body>
     </html>

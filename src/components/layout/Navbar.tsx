@@ -1,181 +1,216 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Home,
-  Video,
-  Palette,
-  Briefcase,
-  User,
-  Mail,
-  Menu,
-  X,
-  Sparkles,
-} from "lucide-react";
+import React, { useState } from "react";
+import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useActiveSection } from "@/context/ActiveSectionContext";
-import { siteConfig } from "@/config/siteConfig";
+import { usePersona, PersonaMode } from "@/context/PersonaContext";
 import { cn } from "@/lib/utils";
 
-interface NavItem {
-  id: string;
+const PERSONA_OPTIONS: {
+  id: PersonaMode;
   label: string;
-  icon: React.ReactNode;
-}
-
-const navItems: NavItem[] = [
-  { id: "hero", label: "Home", icon: <Home size={15} /> },
-  { id: "amvs", label: "AMVs", icon: <Video size={15} /> },
-  { id: "gfx", label: "GFX", icon: <Palette size={15} /> },
-  { id: "projects", label: "Projects", icon: <Briefcase size={15} /> },
-  { id: "about", label: "About", icon: <User size={15} /> },
-  { id: "contact", label: "Contact", icon: <Mail size={15} /> },
+  filter: "all" | "gfx" | "amv" | "dev";
+}[] = [
+  { id: "unified", label: "All", filter: "all" },
+  { id: "gstrafx", label: "gstrafx", filter: "gfx" },
+  { id: "gexvex", label: "GexVex", filter: "amv" },
+  { id: "gansputra", label: "Gansputra", filter: "dev" },
 ];
 
 export const Navbar = () => {
-  const { activeSection, setActiveSection } = useActiveSection();
+  const { activeIndex, goToIndex, setWorksFilter, sections } = useActiveSection();
+  const { persona, setPersona } = usePersona();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const scrollTo = (id: string) => {
-    setActiveSection(id);
+  const handleNav = (index: number) => {
+    goToIndex(index);
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
   };
 
+  const handlePersonaSelect = (option: (typeof PERSONA_OPTIONS)[number]) => {
+    setPersona(option.id);
+    setWorksFilter(option.filter);
+  };
+
+  const progressPercent = ((activeIndex + 1) / sections.length) * 100;
+
+  const brandName =
+    persona === "gstrafx"
+      ? "GSTRAFX"
+      : persona === "gexvex"
+      ? "GEXVEX"
+      : "GANSPUTRA";
+
+  const brandSubtitle =
+    persona === "gstrafx"
+      ? "GFX Archive"
+      : persona === "gexvex"
+      ? "AMV Cinema"
+      : persona === "gansputra"
+      ? "Engineering"
+      : "Creative Archive";
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 pt-4 md:pt-6 pointer-events-none">
-      {/* Desktop Floating Capsule */}
-      <motion.nav
-        initial={{ y: -30, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={cn(
-          "pointer-events-auto hidden md:flex items-center gap-1 p-1.5 rounded-full border transition-all duration-300 shadow-2xl backdrop-blur-xl",
-          scrolled
-            ? "bg-card/85 border-border/70 shadow-black/30"
-            : "bg-card/60 border-border/40 shadow-black/20"
-        )}
-      >
-        {/* Brand / Logo */}
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b border-border">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-14 sm:h-16 flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-4">
+        {/* Brand Wordmark (reflects active Identity) */}
         <button
-          onClick={() => scrollTo("hero")}
-          className="flex items-center gap-2 pl-3 pr-4 py-1.5 text-xs font-black tracking-wider uppercase text-foreground hover:text-primary transition-colors group cursor-pointer"
+          type="button"
+          onClick={() => handleNav(0)}
+          className="md:justify-self-start flex items-center gap-3 text-left group cursor-pointer"
         >
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse group-hover:scale-125 transition-transform" />
-          <span>GANSPUTRA</span>
+          <span
+            className="w-2 h-2 bg-primary transition-transform duration-300 group-hover:scale-125"
+            aria-hidden="true"
+          />
+          <span className="font-display font-bold text-sm sm:text-base tracking-[-0.02em] uppercase text-foreground">
+            {brandName}
+          </span>
+          <span className="hidden xl:inline-block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground pl-2 border-l border-border">
+            {brandSubtitle}
+          </span>
         </button>
 
-        <div className="h-4 w-[1px] bg-border/60 mx-1" />
-
-        {/* Navigation Links */}
-        <div className="flex items-center gap-1">
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
+        {/* Desktop Horizontal Navigation (always centered via grid middle track) */}
+        <nav
+          aria-label="Primary horizontal navigation"
+          className="hidden md:flex md:justify-self-center items-center gap-1 lg:gap-2"
+        >
+          {sections.map((section, idx) => {
+            const isActive = activeIndex === idx;
             return (
               <button
-                key={item.id}
-                onClick={() => scrollTo(item.id)}
+                key={section.id}
+                type="button"
+                onClick={() => handleNav(idx)}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-colors duration-200 flex items-center gap-1.5 cursor-pointer",
+                  "relative px-3 py-2 text-xs font-mono uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer flex items-center gap-2",
                   isActive
-                    ? "text-primary-foreground font-semibold"
+                    ? "text-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {isActive && (
-                  <motion.div
-                    layoutId="activePill"
-                    className="absolute inset-0 bg-primary rounded-full -z-10 shadow-neon"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{item.icon}</span>
-                <span className="relative z-10">{item.label}</span>
+                <span className={cn("text-[10px]", isActive ? "text-primary" : "text-muted-foreground/60")}>
+                  {section.index}
+                </span>
+                <span>{section.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute bottom-0 left-3 right-3 h-[2px] bg-primary transition-transform duration-300 origin-left",
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  )}
+                />
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        <div className="h-4 w-[1px] bg-border/60 mx-1" />
-
-        {/* Theme Control */}
-        <div className="flex items-center pr-1 pl-1">
-          <ThemeToggle />
-        </div>
-      </motion.nav>
-
-      {/* Mobile Top Bar */}
-      <div className="pointer-events-auto flex md:hidden items-center justify-between w-full max-w-md px-4 py-2.5 rounded-2xl bg-card/85 backdrop-blur-xl border border-border/70 shadow-2xl">
-        <button
-          onClick={() => scrollTo("hero")}
-          className="flex items-center gap-2 text-xs font-black tracking-wider uppercase text-foreground"
-        >
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span>GANSPUTRA</span>
-        </button>
-
-        <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl bg-muted/50 text-foreground hover:bg-muted transition-colors"
-            aria-label="Toggle menu"
+        {/* Right Controls: Identity Switcher + ThemeToggle */}
+        <div className="md:justify-self-end flex items-center gap-2.5">
+          <div
+            role="group"
+            aria-label="Switch identity"
+            className="hidden sm:flex items-center border border-border bg-card/50 p-0.5"
           >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            {PERSONA_OPTIONS.map((opt) => {
+              const isSelected = persona === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handlePersonaSelect(opt)}
+                  className={cn(
+                    "px-2.5 py-1 text-[10px] font-mono uppercase tracking-[0.12em] transition-colors cursor-pointer",
+                    isSelected
+                      ? "bg-primary text-primary-foreground font-bold"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <ThemeToggle />
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden h-9 w-9 flex items-center justify-center border border-border text-foreground hover:border-primary transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Menu Sheet */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -15, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -15, scale: 0.95 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="pointer-events-auto md:hidden fixed top-20 left-4 right-4 p-4 rounded-3xl bg-card/95 backdrop-blur-2xl border border-border/80 shadow-2xl z-50 flex flex-col gap-2"
-          >
-            <div className="text-[10px] font-mono tracking-widest text-muted-foreground uppercase px-2 py-1">
-              Navigate
+      {/* Horizontal Progress Hairline */}
+      <div className="h-[1px] w-full bg-transparent relative">
+        <div
+          className="h-[2px] bg-primary transition-all duration-500 ease-out"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden absolute top-full inset-x-0 bg-background border-b border-border px-5 py-4 flex flex-col gap-2 shadow-2xl"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-1 border-b border-border">
+            <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
+              Identity
+            </span>
+            <div className="flex items-center border border-border p-0.5">
+              {PERSONA_OPTIONS.map((opt) => {
+                const isSelected = persona === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handlePersonaSelect(opt)}
+                    className={cn(
+                      "px-2 py-1 text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer",
+                      isSelected
+                        ? "bg-primary text-primary-foreground font-bold"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => scrollTo(item.id)}
-                  className={cn(
-                    "flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all text-left",
-                    isActive
-                      ? "bg-primary text-primary-foreground font-semibold shadow-neon"
-                      : "text-foreground hover:bg-muted/50"
-                  )}
-                >
-                  <div className="flex items-center gap-3">
-                    {item.icon}
-                    <span>{item.label}</span>
-                  </div>
-                  {isActive && <Sparkles size={14} />}
-                </button>
-              );
-            })}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+
+          {sections.map((section, idx) => {
+            const isActive = activeIndex === idx;
+            return (
+              <button
+                key={section.id}
+                type="button"
+                onClick={() => handleNav(idx)}
+                className={cn(
+                  "flex items-center justify-between px-3 py-2.5 text-xs font-mono uppercase tracking-[0.16em] border-b border-border/50 last:border-b-0 transition-colors text-left cursor-pointer",
+                  isActive ? "text-primary font-bold" : "text-foreground/80"
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-[10px] text-muted-foreground">{section.index}</span>
+                  <span>{section.label}</span>
+                </div>
+                {isActive && <span className="w-1.5 h-1.5 bg-primary" />}
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 };

@@ -1,154 +1,162 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useSettings } from "@/context/SettingsContext";
+import { cn } from "@/lib/utils";
 
 interface SplashScreenProps {
   onComplete: () => void;
 }
 
-export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
-  const [mounted, setMounted] = useState(false);
+/**
+ * Lightweight 3-Column Editorial Shutter Splash Screen.
+ * Introduces all 3 identities (gstrafx, GexVex, Gansputra) at 60 FPS using pure CSS transforms.
+ */
+export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
+  const { reducedMotion } = useSettings();
   const [progress, setProgress] = useState(0);
-  const [isFinishing, setIsFinishing] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (reducedMotion) {
+      onComplete();
+      return;
+    }
 
-  // Smooth cinematic counter from 0% -> 100% in 1.6s
-  useEffect(() => {
-    if (!mounted) return;
+    const duration = 1250;
+    const start = performance.now();
+    let rafId = 0;
+    let finishTimer: ReturnType<typeof setTimeout> | undefined;
 
-    const startTime = Date.now();
-    const duration = 1600; // 1.6s counter
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const pct = Math.min(100, Math.round((elapsed / duration) * 100));
+      setProgress(pct);
 
-    const updateCounter = () => {
-      const elapsed = Date.now() - startTime;
-      const next = Math.min(100, Math.floor((elapsed / duration) * 100));
-      setProgress(next);
-
-      if (next < 100) {
-        requestAnimationFrame(updateCounter);
+      if (pct < 100) {
+        rafId = requestAnimationFrame(tick);
       } else {
-        setIsFinishing(true);
-        setTimeout(onComplete, 400);
+        setIsOpening(true);
+        finishTimer = setTimeout(onComplete, 560);
       }
     };
 
-    const frameId = requestAnimationFrame(updateCounter);
-    return () => cancelAnimationFrame(frameId);
-  }, [mounted, onComplete]);
+    rafId = requestAnimationFrame(tick);
 
-  if (!mounted) return null;
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (finishTimer) clearTimeout(finishTimer);
+    };
+  }, [reducedMotion, onComplete]);
+
+  const handleSkip = () => {
+    setIsOpening(true);
+    setTimeout(onComplete, 420);
+  };
 
   return (
-    <motion.div
-      initial={{ opacity: 1 }}
-      exit={{
-        y: "-100%",
-        transition: { duration: 0.85, ease: [0.77, 0, 0.175, 1] },
-      }}
-      className="fixed inset-0 z-[9999] flex flex-col justify-between p-8 sm:p-14 bg-[#050507] text-white overflow-hidden select-none"
+    <div
+      role="status"
+      aria-label="Loading portfolio"
+      className={cn(
+        "fixed inset-0 z-[9999] overflow-hidden select-none grid grid-cols-1 sm:grid-cols-3",
+        isOpening && "pointer-events-none"
+      )}
     >
-      {/* Ambient Focal Glow in Center */}
-      <motion.div
-        animate={{
-          scale: [0.8, 1.15, 1],
-          opacity: [0.15, 0.35, 0.2],
+      {/* Shutter 1: gstrafx (GFX) */}
+      <div
+        className="bg-[#0B0A0A] border-b sm:border-b-0 sm:border-r border-white/10 flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform"
+        style={{
+          transform: isOpening ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
         }}
-        transition={{ duration: 1.6, ease: "easeInOut" }}
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-primary/25 via-secondary/20 to-primary/10 rounded-full blur-[140px] pointer-events-none"
-      />
-
-      {/* Top Header */}
-      <div className="relative z-10 flex items-center justify-between w-full">
-        <motion.div
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          className="flex items-center gap-2.5"
-        >
-          <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-          <span className="text-[11px] font-mono tracking-[0.25em] text-white/50 uppercase">
-            Edition • 2026
+      >
+        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400">
+          <span className="w-1.5 h-1.5 bg-[#E85D2A]" />
+          <span>01 / GFX</span>
+        </div>
+        <div className="my-auto">
+          <span className="block text-[10px] font-mono uppercase tracking-[0.24em] text-[#E85D2A] mb-1">
+            Visual Artist
           </span>
-        </motion.div>
-
-        <motion.button
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          onClick={onComplete}
-          className="text-[11px] font-mono tracking-widest text-white/40 hover:text-primary transition-colors uppercase px-3.5 py-1.5 rounded-full border border-white/10 hover:border-primary/50 cursor-pointer backdrop-blur-md"
-        >
-          Skip →
-        </motion.button>
+          <h2 className="font-display font-bold uppercase text-2xl sm:text-4xl lg:text-5xl tracking-tighter text-[#F3EFEA]">
+            GSTRAFX
+          </h2>
+        </div>
+        <span className="hidden sm:block text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500">
+          Posters &amp; Identity
+        </span>
       </div>
 
-      {/* Centerpiece: Masked Kinetic Wordmark */}
-      <div className="relative z-10 flex flex-col items-center justify-center text-center my-auto">
-        {/* Subtle Category Pill */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] sm:text-xs font-mono tracking-[0.25em] uppercase text-primary mb-6 backdrop-blur-md"
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-          <span>Fullstack Developer & Motion Artist</span>
-        </motion.div>
-
-        {/* Wordmark with smooth mask reveal */}
-        <div className="overflow-hidden relative py-2 px-4">
-          <motion.h1
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            className="text-6xl sm:text-8xl md:text-9xl lg:text-[11rem] font-black tracking-tighter uppercase leading-none select-none text-transparent bg-clip-text bg-gradient-to-b from-white via-white/90 to-white/40"
-          >
+      {/* Shutter 2: Gansputra (Engineering) */}
+      <div
+        className="bg-[#09080A] border-b sm:border-b-0 sm:border-r border-white/10 flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 delay-75 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform"
+        style={{
+          transform: isOpening ? "translate3d(0, 100%, 0)" : "translate3d(0, 0, 0)",
+        }}
+      >
+        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400">
+          <span>02 / Engineering</span>
+        </div>
+        <div className="my-auto">
+          <span className="block text-[10px] font-mono uppercase tracking-[0.24em] text-[#F28C28] mb-1">
+            Developer
+          </span>
+          <h2 className="font-display font-bold uppercase text-2xl sm:text-4xl lg:text-5xl tracking-tighter text-[#F3EFEA]">
             GANSPUTRA
-          </motion.h1>
-
-          {/* Shimmer Light Flare passing through */}
-          <motion.div
-            initial={{ x: "-120%" }}
-            animate={{ x: "120%" }}
-            transition={{ duration: 1.1, ease: "easeInOut", delay: 0.2 }}
-            className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-primary/30 to-transparent skew-x-12 pointer-events-none blur-sm"
-          />
+          </h2>
         </div>
-
-        {/* Subtitle Identity */}
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.6 }}
-          className="text-xs sm:text-sm font-mono text-white/40 tracking-[0.35em] uppercase mt-4"
-        >
-          Code • Cinematic Motion • Graphic Art
-        </motion.p>
+        <span className="hidden sm:block text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-500">
+          Fullstack Web
+        </span>
       </div>
 
-      {/* Bottom Counter & Glowing Hairline Bar */}
-      <div className="relative z-10 w-full max-w-md mx-auto flex flex-col gap-3">
-        <div className="flex items-center justify-between text-xs font-mono">
-          <span className="text-white/40 tracking-widest uppercase text-[11px]">
-            {isFinishing ? "Experience Ready" : "Preparing Stage"}
+      {/* Shutter 3: GexVex (AMV) */}
+      <div
+        className="bg-[#0B0A0A] flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 delay-100 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform"
+        style={{
+          transform: isOpening ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400">
+            03 / AMV
           </span>
-          <span className="font-bold text-primary font-mono text-sm tracking-wider">
-            {progress.toString().padStart(2, "0")}%
-          </span>
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400 hover:text-white px-2.5 py-1 border border-white/15 hover:border-white/40 transition-colors cursor-pointer pointer-events-auto"
+          >
+            Skip →
+          </button>
         </div>
-
-        {/* Hairline 2px glowing progress bar */}
-        <div className="h-[2px] w-full bg-white/10 rounded-full overflow-hidden relative">
-          <motion.div
-            className="h-full bg-gradient-to-r from-primary via-cyan-300 to-primary shadow-neon"
-            style={{ width: `${progress}%` }}
-          />
+        <div className="my-auto">
+          <span className="block text-[10px] font-mono uppercase tracking-[0.24em] text-[#D92D3A] mb-1">
+            Video Editor
+          </span>
+          <h2 className="font-display font-bold uppercase text-2xl sm:text-4xl lg:text-5xl tracking-tighter text-[#F3EFEA]">
+            GEXVEX
+          </h2>
+        </div>
+        <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
+          <span className="hidden sm:inline text-zinc-500">After Effects Cinema</span>
+          <span className="text-[#F3EFEA] font-bold ml-auto">
+            {String(progress).padStart(2, "0")}%
+          </span>
         </div>
       </div>
-    </motion.div>
+
+      {/* Bottom Progress Hairline */}
+      <div
+        className={cn(
+          "absolute bottom-0 left-0 right-0 h-[2px] bg-white/10 transition-opacity duration-200",
+          isOpening ? "opacity-0" : "opacity-100"
+        )}
+      >
+        <div
+          className="h-full bg-[#E85D2A] transition-[width] duration-75 ease-linear"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </div>
   );
 };
