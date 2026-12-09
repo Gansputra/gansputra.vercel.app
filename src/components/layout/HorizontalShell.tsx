@@ -27,9 +27,26 @@ export const HorizontalShell = ({ children }: HorizontalShellProps) => {
       // Do not intercept if a modal is open
       if (document.body.dataset.modalOpen === "true") return;
 
-      // Allow inner scrollable panels (like the Selected Works index rail or short mobile view)
-      // to scroll vertically if they actually have overflow room in the scroll direction
+      // Allow inner horizontal exhibition walls to glide smoothly before switching sections
       const target = e.target as HTMLElement | null;
+      const horizontalScroll = target?.closest<HTMLElement>("[data-horizontal-scroll]");
+      if (horizontalScroll) {
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        const canScrollRight =
+          delta > 0 &&
+          horizontalScroll.scrollLeft + horizontalScroll.clientWidth <
+            horizontalScroll.scrollWidth - 4;
+        const canScrollLeft = delta < 0 && horizontalScroll.scrollLeft > 4;
+
+        if (canScrollRight || canScrollLeft) {
+          e.preventDefault();
+          horizontalScroll.scrollLeft += delta;
+          return;
+        }
+      }
+
+      // Allow inner scrollable panels (like About/Contact on short mobile view)
+      // to scroll vertically if they actually have overflow room in the scroll direction
       const innerScroll = target?.closest<HTMLElement>("[data-inner-scroll]");
       if (innerScroll && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
         const canScrollDown =
@@ -100,9 +117,13 @@ export const HorizontalShell = ({ children }: HorizontalShellProps) => {
   }, [nextSection, prevSection, goToIndex, sections.length]);
 
   // Touch swipe handler (Mobile / Tablet)
+  const touchInsideHorizRef = useRef<boolean>(false);
+
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     if (document.body.dataset.modalOpen === "true") return;
     if (e.touches.length !== 1) return;
+    const target = e.target as HTMLElement | null;
+    touchInsideHorizRef.current = !!target?.closest("[data-horizontal-scroll]");
     touchStartRef.current = {
       x: e.touches[0].clientX,
       y: e.touches[0].clientY,
@@ -112,6 +133,10 @@ export const HorizontalShell = ({ children }: HorizontalShellProps) => {
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!touchStartRef.current) return;
     if (document.body.dataset.modalOpen === "true") return;
+    if (touchInsideHorizRef.current) {
+      touchStartRef.current = null;
+      return;
+    }
 
     const endX = e.changedTouches[0].clientX;
     const endY = e.changedTouches[0].clientY;

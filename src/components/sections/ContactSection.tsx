@@ -28,7 +28,7 @@ export const ContactSection = () => {
     message: "",
   });
 
-  const contactEmail = "contact.gansputra@gmail.com";
+  const contactEmail = "ganangsetyaputra2@gmail.com";
 
   // Live WIB / Jakarta Clock
   useEffect(() => {
@@ -334,7 +334,7 @@ export const ContactSection = () => {
         {/* Minimal Copyright Line */}
         <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground">
           <span>© {new Date().getFullYear()} Gansputra. All rights reserved.</span>
-          <span>Video Editor — Visual Artist — Developer</span>
+          <span>AMV Editor — Visual Artist — Developer</span>
         </div>
       </div>
     </section>

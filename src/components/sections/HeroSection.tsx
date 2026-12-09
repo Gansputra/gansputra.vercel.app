@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowRight, Layers } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
 import { usePersona, PersonaMode } from "@/context/PersonaContext";
+import { useSettings } from "@/context/SettingsContext";
 import { selectedWorks } from "@/data/selectedWorks";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +56,7 @@ const PORTAL_COLUMNS: PortalColumn[] = [
     index: "03",
     handle: "GEXVEX",
     disciplineTag: "AMV • After Effects",
-    role: "Video Editor",
+    role: "AMV Editor",
     description:
       "Cinematic Anime Music Videos, velocity flow synchronization, and VFX compositing.",
     image: "/images/gfx/sukunagfx.png",
@@ -65,9 +66,43 @@ const PORTAL_COLUMNS: PortalColumn[] = [
   },
 ];
 
+const CornerMarks = ({
+  color,
+  active,
+}: {
+  color: string;
+  active: boolean;
+}) => (
+  <div
+    aria-hidden="true"
+    className={cn(
+      "pointer-events-none absolute inset-3 sm:inset-4 z-10 transition-opacity duration-300",
+      active ? "opacity-90" : "opacity-35 group-hover:opacity-75"
+    )}
+  >
+    <span
+      className="absolute top-0 left-0 w-2 h-2 border-t border-l"
+      style={{ borderColor: color }}
+    />
+    <span
+      className="absolute top-0 right-0 w-2 h-2 border-t border-r"
+      style={{ borderColor: color }}
+    />
+    <span
+      className="absolute bottom-0 left-0 w-2 h-2 border-b border-l"
+      style={{ borderColor: color }}
+    />
+    <span
+      className="absolute bottom-0 right-0 w-2 h-2 border-b border-r"
+      style={{ borderColor: color }}
+    />
+  </div>
+);
+
 export const HeroSection = () => {
   const { goToWorksWithFilter } = useActiveSection();
   const { persona, setPersona } = usePersona();
+  const { reducedMotion } = useSettings();
   const [hoveredCol, setHoveredCol] = useState<HoveredCol>(null);
   const [mobileColId, setMobileColId] = useState<Exclude<PersonaMode, "unified">>("gansputra");
 
@@ -76,8 +111,11 @@ export const HeroSection = () => {
 
   const activeMobileId: Exclude<PersonaMode, "unified"> =
     persona !== "unified" ? persona : mobileColId;
-  const activeMobileCol =
-    PORTAL_COLUMNS.find((c) => c.id === activeMobileId) ?? PORTAL_COLUMNS[1];
+  const activeMobileIndex = Math.max(
+    0,
+    PORTAL_COLUMNS.findIndex((c) => c.id === activeMobileId)
+  );
+  const activeMobileCol = PORTAL_COLUMNS[activeMobileIndex] ?? PORTAL_COLUMNS[1];
 
   const handleEnterPortal = (col: PortalColumn) => {
     setPersona(col.id);
@@ -96,14 +134,14 @@ export const HeroSection = () => {
       className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-11 sm:pb-12 flex flex-col relative overflow-hidden"
     >
       {/* ======================================================
-          MOBILE & TABLET ONLY (< lg): FULL-BLEED CARD + QUICK TAB
+          MOBILE & TABLET ONLY (< lg): SLIDING 3-CARD TRACK + SLIDING TAB
          ====================================================== */}
       <div className="flex lg:hidden flex-1 min-h-0 flex-col w-full">
-        {/* Quick Tab Switcher (01 / 02 / 03) */}
+        {/* Quick Tab Switcher (01 / 02 / 03) with Sliding Indicator */}
         <div
           role="tablist"
           aria-label="Select identity"
-          className="grid grid-cols-3 border-b border-border bg-background/80"
+          className="relative grid grid-cols-3 border-b border-border bg-background/80"
         >
           {PORTAL_COLUMNS.map((col) => {
             const isSelected = activeMobileCol.id === col.id;
@@ -125,7 +163,7 @@ export const HeroSection = () => {
                 )}
               >
                 <span
-                  className="block text-[9px] tracking-[0.2em]"
+                  className="block text-[9px] tracking-[0.2em] transition-colors duration-300"
                   style={{ color: isSelected ? col.accentColor : undefined }}
                 >
                   {col.index}
@@ -133,76 +171,99 @@ export const HeroSection = () => {
                 <span className="block text-[11px] tracking-[0.12em] mt-0.5 truncate">
                   {col.handle}
                 </span>
-                {isSelected && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0 inset-x-0 h-[2px]"
-                    style={{ backgroundColor: col.accentColor }}
-                  />
-                )}
               </button>
             );
           })}
+
+          {/* Smooth Sliding Underline Indicator */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-1/3 will-change-transform"
+            style={{
+              backgroundColor: activeMobileCol.accentColor,
+              transform: `translate3d(${activeMobileIndex * 100}%, 0, 0)`,
+              transition: reducedMotion
+                ? "none"
+                : "transform 380ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease",
+            }}
+          />
         </div>
 
-        {/* Full-Bleed Spotlight Card */}
-        <div className="relative flex-1 min-h-0 flex flex-col justify-between p-6 sm:p-10 overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <Image
-              key={activeMobileCol.image}
-              src={activeMobileCol.image}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center opacity-35 transition-opacity duration-300"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/35" />
-          </div>
-
-          <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em]">
-            <span className="font-semibold" style={{ color: activeMobileCol.accentColor }}>
-              {activeMobileCol.index} / Identity
-            </span>
-            <span className="text-muted-foreground">{activeMobileCol.disciplineTag}</span>
-          </div>
-
-          <div className="relative z-10 mt-auto space-y-3 max-w-md">
-            <div>
-              <h1 className="font-display font-bold uppercase text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] text-foreground">
-                {activeMobileCol.handle}
-              </h1>
-              <p
-                className="text-xs font-mono uppercase tracking-[0.18em] mt-2"
-                style={{ color: activeMobileCol.accentColor }}
+        {/* Sliding 3-Card Horizontal Track */}
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+          <div
+            className="flex h-full will-change-transform"
+            style={{
+              width: "300%",
+              transform: `translate3d(-${(activeMobileIndex * 100) / 3}%, 0, 0)`,
+              transition: reducedMotion
+                ? "none"
+                : "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            {PORTAL_COLUMNS.map((col) => (
+              <div
+                key={col.id}
+                className="relative w-1/3 h-full flex-shrink-0 flex flex-col justify-between p-6 sm:p-10 overflow-hidden"
               >
-                {activeMobileCol.role}
-              </p>
-            </div>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                  <Image
+                    src={col.image}
+                    alt=""
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-cover object-center opacity-35"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/35" />
+                </div>
 
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              {activeMobileCol.description}
-            </p>
+                <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em]">
+                  <span className="font-semibold" style={{ color: col.accentColor }}>
+                    {col.index} / Identity
+                  </span>
+                  <span className="text-muted-foreground">{col.disciplineTag}</span>
+                </div>
 
-            <div className="flex items-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => handleEnterPortal(activeMobileCol)}
-                className="flex-1 py-3 px-4 bg-foreground text-background hover:bg-primary hover:text-primary-foreground text-[11px] font-mono font-semibold uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Enter {activeMobileCol.handle}</span>
-                <ArrowRight size={14} />
-              </button>
+                <div className="relative z-10 mt-auto space-y-3 max-w-md">
+                  <div>
+                    <h1 className="font-display font-bold uppercase text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] text-foreground">
+                      {col.handle}
+                    </h1>
+                    <p
+                      className="text-xs font-mono uppercase tracking-[0.18em] mt-2"
+                      style={{ color: col.accentColor }}
+                    >
+                      {col.role}
+                    </p>
+                  </div>
 
-              <button
-                type="button"
-                onClick={handleEnterUnified}
-                className="py-3 px-4 border border-border bg-background/80 text-[11px] font-mono uppercase tracking-[0.14em] text-foreground hover:border-primary transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <Layers size={13} className="text-primary" />
-                <span>All ({selectedWorks.length})</span>
-              </button>
-            </div>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                    {col.description}
+                  </p>
+
+                  <div className="flex items-center gap-2.5 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => handleEnterPortal(col)}
+                      className="flex-1 py-3 px-4 bg-foreground text-background hover:bg-primary hover:text-primary-foreground text-[11px] font-mono font-semibold uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>Enter {col.handle}</span>
+                      <ArrowRight size={14} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleEnterUnified}
+                      className="py-3 px-4 border border-border bg-background/80 text-[11px] font-mono uppercase tracking-[0.14em] text-foreground hover:border-primary transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Layers size={13} className="text-primary" />
+                      <span>All ({selectedWorks.length})</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -260,12 +321,31 @@ export const HeroSection = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/55" />
               </div>
 
-              {/* Top Micro-Label */}
-              <div className="relative z-10 flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em]">
-                <span className="font-semibold" style={{ color: col.accentColor }}>
-                  {col.index} / Identity
+              {/* Architectural Corner Registration Marks */}
+              <CornerMarks color={col.accentColor} active={isFocused} />
+
+              {/* Divider Vertical Coordinate Tick */}
+              {idx < PORTAL_COLUMNS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none hidden lg:flex items-center justify-center absolute top-1/2 -right-3 -translate-y-1/2 z-20 px-1 py-2 bg-background text-[9px] font-mono tracking-[0.22em] text-muted-foreground/70 [writing-mode:vertical-rl]"
+                >
+                  {col.index} {"//"} {idx === 0 ? "02" : "03"}
                 </span>
-                <span className="text-muted-foreground">{col.disciplineTag}</span>
+              )}
+
+              {/* Top Micro-Label + Coordinate Readout */}
+              <div className="relative z-10 space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.2em]">
+                  <span className="font-semibold" style={{ color: col.accentColor }}>
+                    {col.index} / Identity
+                  </span>
+                  <span className="text-muted-foreground">{col.disciplineTag}</span>
+                </div>
+                <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground/55">
+                  <span>6.2088° S • 106.8456° E</span>
+                  <span>FRAME {col.index}</span>
+                </div>
               </div>
 
               {/* Lower-Mid Identity Block */}

@@ -65,10 +65,12 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
     >
       {/* Shutter 1: gstrafx (GFX) */}
       <div
-        className="bg-[#0B0A0A] border-b sm:border-b-0 sm:border-r border-white/10 flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform"
-        style={{
-          transform: isOpening ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
-        }}
+        className={cn(
+          "bg-[#0B0A0A] border-b sm:border-b-0 sm:border-r border-white/10 flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform",
+          isOpening
+            ? "max-sm:-translate-x-full sm:-translate-y-full"
+            : "translate-x-0 translate-y-0"
+        )}
       >
         <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400">
           <span className="w-1.5 h-1.5 bg-[#E85D2A]" />
@@ -89,10 +91,12 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
 
       {/* Shutter 2: Gansputra (Engineering) */}
       <div
-        className="bg-[#09080A] border-b sm:border-b-0 sm:border-r border-white/10 flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 delay-75 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform"
-        style={{
-          transform: isOpening ? "translate3d(0, 100%, 0)" : "translate3d(0, 0, 0)",
-        }}
+        className={cn(
+          "bg-[#09080A] border-b sm:border-b-0 sm:border-r border-white/10 flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 delay-75 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform",
+          isOpening
+            ? "max-sm:translate-x-full sm:translate-y-full"
+            : "translate-x-0 translate-y-0"
+        )}
       >
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400">
           <span>02 / Engineering</span>
@@ -112,10 +116,12 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
 
       {/* Shutter 3: GexVex (AMV) */}
       <div
-        className="bg-[#0B0A0A] flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 delay-100 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform"
-        style={{
-          transform: isOpening ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
-        }}
+        className={cn(
+          "bg-[#0B0A0A] flex flex-col justify-between p-5 sm:p-8 transition-transform duration-500 delay-100 ease-[cubic-bezier(0.77,0,0.175,1)] will-change-transform",
+          isOpening
+            ? "max-sm:-translate-x-full sm:-translate-y-full"
+            : "translate-x-0 translate-y-0"
+        )}
       >
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-zinc-400">
@@ -131,7 +137,7 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
         </div>
         <div className="my-auto">
           <span className="block text-[10px] font-mono uppercase tracking-[0.24em] text-[#D92D3A] mb-1">
-            Video Editor
+            AMV Editor
           </span>
           <h2 className="font-display font-bold uppercase text-2xl sm:text-4xl lg:text-5xl tracking-tighter text-[#F3EFEA]">
             GEXVEX

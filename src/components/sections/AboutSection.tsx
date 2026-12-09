@@ -15,7 +15,7 @@ export const AboutSection = () => {
   const disciplines = [
     {
       index: "01",
-      title: "Video Editor",
+      title: "AMV Editor",
       timeline: "2023 — Present • 3+ Years",
       desc: "After Effects storytelling, velocity flow synchronization, VFX compositing, and cinematic color grading.",
     },
