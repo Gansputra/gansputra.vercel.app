@@ -61,7 +61,7 @@ const PORTAL_COLUMNS: PortalColumn[] = [
     image: "/images/gfx/sukunagfx.png",
     accentColor: "#D92D3A",
     workFilter: "amv",
-    countLabel: "3 Films • @gexvexedit",
+    countLabel: "3 AMVs • @gexvexedit",
   },
 ];
 
@@ -69,9 +69,15 @@ export const HeroSection = () => {
   const { goToWorksWithFilter } = useActiveSection();
   const { persona, setPersona } = usePersona();
   const [hoveredCol, setHoveredCol] = useState<HoveredCol>(null);
+  const [mobileColId, setMobileColId] = useState<Exclude<PersonaMode, "unified">>("gansputra");
 
   const activeCol: HoveredCol =
     hoveredCol ?? (persona !== "unified" ? persona : null);
+
+  const activeMobileId: Exclude<PersonaMode, "unified"> =
+    persona !== "unified" ? persona : mobileColId;
+  const activeMobileCol =
+    PORTAL_COLUMNS.find((c) => c.id === activeMobileId) ?? PORTAL_COLUMNS[1];
 
   const handleEnterPortal = (col: PortalColumn) => {
     setPersona(col.id);
@@ -89,8 +95,122 @@ export const HeroSection = () => {
       aria-label="Choose Identity Portal"
       className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-11 sm:pb-12 flex flex-col relative overflow-hidden"
     >
-      {/* 3-Column Interactive Portal (1/3 • 1/3 • 1/3 — Hover to Expand) */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row w-full">
+      {/* ======================================================
+          MOBILE & TABLET ONLY (< lg): FULL-BLEED CARD + QUICK TAB
+         ====================================================== */}
+      <div className="flex lg:hidden flex-1 min-h-0 flex-col w-full">
+        {/* Quick Tab Switcher (01 / 02 / 03) */}
+        <div
+          role="tablist"
+          aria-label="Select identity"
+          className="grid grid-cols-3 border-b border-border bg-background/80"
+        >
+          {PORTAL_COLUMNS.map((col) => {
+            const isSelected = activeMobileCol.id === col.id;
+            return (
+              <button
+                key={col.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setMobileColId(col.id);
+                  setPersona(col.id);
+                }}
+                className={cn(
+                  "relative py-3 px-2 text-center font-mono uppercase transition-colors cursor-pointer border-r border-border last:border-r-0",
+                  isSelected
+                    ? "bg-card/70 text-foreground font-bold"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span
+                  className="block text-[9px] tracking-[0.2em]"
+                  style={{ color: isSelected ? col.accentColor : undefined }}
+                >
+                  {col.index}
+                </span>
+                <span className="block text-[11px] tracking-[0.12em] mt-0.5 truncate">
+                  {col.handle}
+                </span>
+                {isSelected && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 inset-x-0 h-[2px]"
+                    style={{ backgroundColor: col.accentColor }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Full-Bleed Spotlight Card */}
+        <div className="relative flex-1 min-h-0 flex flex-col justify-between p-6 sm:p-10 overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <Image
+              key={activeMobileCol.image}
+              src={activeMobileCol.image}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-center opacity-35 transition-opacity duration-300"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/35" />
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em]">
+            <span className="font-semibold" style={{ color: activeMobileCol.accentColor }}>
+              {activeMobileCol.index} / Identity
+            </span>
+            <span className="text-muted-foreground">{activeMobileCol.disciplineTag}</span>
+          </div>
+
+          <div className="relative z-10 mt-auto space-y-3 max-w-md">
+            <div>
+              <h1 className="font-display font-bold uppercase text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] text-foreground">
+                {activeMobileCol.handle}
+              </h1>
+              <p
+                className="text-xs font-mono uppercase tracking-[0.18em] mt-2"
+                style={{ color: activeMobileCol.accentColor }}
+              >
+                {activeMobileCol.role}
+              </p>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              {activeMobileCol.description}
+            </p>
+
+            <div className="flex items-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => handleEnterPortal(activeMobileCol)}
+                className="flex-1 py-3 px-4 bg-foreground text-background hover:bg-primary hover:text-primary-foreground text-[11px] font-mono font-semibold uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Enter {activeMobileCol.handle}</span>
+                <ArrowRight size={14} />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEnterUnified}
+                className="py-3 px-4 border border-border bg-background/80 text-[11px] font-mono uppercase tracking-[0.14em] text-foreground hover:border-primary transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <Layers size={13} className="text-primary" />
+                <span>All ({selectedWorks.length})</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ======================================================
+          DESKTOP (>= lg): 3-COLUMN INTERACTIVE PORTAL
+         ====================================================== */}
+      <div className="hidden lg:flex flex-1 min-h-0 flex-row w-full">
         {PORTAL_COLUMNS.map((col, idx) => {
           const isFocused = activeCol === col.id;
           const isOtherFocused = activeCol !== null && activeCol !== col.id;

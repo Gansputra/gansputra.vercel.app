@@ -2,9 +2,11 @@
 
 import React from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
 import { usePersona } from "@/context/PersonaContext";
+import { siteConfig } from "@/config/siteConfig";
+import { cn } from "@/lib/utils";
 
 export const AboutSection = () => {
   const { goToIndex } = useActiveSection();
@@ -57,6 +59,53 @@ export const AboutSection = () => {
               <span className="text-foreground font-semibold">Gansputra</span>
               <span className="text-border">•</span>
               <span className="text-primary font-bold">Jakarta, ID</span>
+            </div>
+
+            {/* Minimal Editorial Social Links */}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 max-w-sm">
+              {[
+                {
+                  label: "TikTok (@gstra.fx)",
+                  href: siteConfig.links.tiktok,
+                  highlight: persona === "gstrafx",
+                },
+                {
+                  label: "YouTube (@gexvexedit)",
+                  href: siteConfig.links.youtube,
+                  highlight: persona === "gexvex",
+                },
+                {
+                  label: "GitHub",
+                  href: siteConfig.links.github,
+                  highlight: persona === "gansputra",
+                },
+                {
+                  label: "Pinterest",
+                  href: siteConfig.links.pinterest,
+                  highlight: persona === "gstrafx",
+                },
+                {
+                  label: "Instagram",
+                  href: siteConfig.links.instagram,
+                  highlight: false,
+                },
+              ].map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "inline-flex items-center gap-1 px-2.5 py-1 border text-[10px] font-mono uppercase tracking-[0.14em] transition-colors",
+                    social.highlight
+                      ? "border-primary text-primary font-semibold"
+                      : "border-border text-muted-foreground hover:border-primary hover:text-foreground"
+                  )}
+                >
+                  <span>{social.label}</span>
+                  <ArrowUpRight size={11} />
+                </a>
+              ))}
             </div>
           </div>
 

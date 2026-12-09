@@ -138,7 +138,7 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
           </h2>
         </div>
         <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-zinc-400">
-          <span className="hidden sm:inline text-zinc-500">After Effects Cinema</span>
+          <span className="hidden sm:inline text-zinc-500">After Effects AMV</span>
           <span className="text-[#F3EFEA] font-bold ml-auto">
             {String(progress).padStart(2, "0")}%
           </span>

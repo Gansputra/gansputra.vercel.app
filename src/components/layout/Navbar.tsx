@@ -46,7 +46,7 @@ export const Navbar = () => {
     persona === "gstrafx"
       ? "GFX Archive"
       : persona === "gexvex"
-      ? "AMV Cinema"
+      ? "AMV Edits"
       : persona === "gansputra"
       ? "Engineering"
       : "Creative Archive";
