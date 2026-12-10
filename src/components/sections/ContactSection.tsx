@@ -1,23 +1,23 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  Send,
-  CheckCircle,
-  ArrowUpRight,
-  Clock,
-  Copy,
-  Check,
-  Instagram,
-  Github,
-  MessageCircle,
-} from "lucide-react";
+import { Send, CheckCircle, ArrowUpRight, Copy, Check } from "lucide-react";
 import { siteConfig } from "@/config/siteConfig";
 import { usePersona } from "@/context/PersonaContext";
 import { cn } from "@/lib/utils";
 
+const BRIEF_SCOPES = [
+  { id: "gfx", label: "GFX / Poster", owner: "gstrafx" },
+  { id: "amv", label: "AMV Edit", owner: "GexVex" },
+  { id: "web", label: "Web App", owner: "Gansputra" },
+  { id: "collab", label: "Collaboration", owner: "All" },
+] as const;
+
+type ScopeId = (typeof BRIEF_SCOPES)[number]["id"];
+
 export const ContactSection = () => {
   const { persona } = usePersona();
+  const [selectedScope, setSelectedScope] = useState<ScopeId | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -29,6 +29,20 @@ export const ContactSection = () => {
   });
 
   const contactEmail = "ganangsetyaputra2@gmail.com";
+
+  // Derive default scope from active persona until user picks one explicitly
+  const activeScope: ScopeId =
+    selectedScope ??
+    (persona === "gstrafx"
+      ? "gfx"
+      : persona === "gexvex"
+      ? "amv"
+      : persona === "gansputra"
+      ? "web"
+      : "collab");
+
+  const activeScopeLabel =
+    BRIEF_SCOPES.find((s) => s.id === activeScope)?.label ?? "Inquiry";
 
   // Live WIB / Jakarta Clock
   useEffect(() => {
@@ -70,8 +84,9 @@ export const ContactSection = () => {
           access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY,
           name: formData.name,
           email: formData.email,
+          scope: activeScopeLabel,
           message: formData.message,
-          subject: `New Message from Portfolio: ${formData.name}`,
+          subject: `[${activeScopeLabel}] New Brief from ${formData.name}`,
         }),
       });
 
@@ -83,19 +98,19 @@ export const ContactSection = () => {
         setTimeout(() => setIsSubmitted(false), 5000);
       } else {
         const mailtoSubject = encodeURIComponent(
-          `Portfolio Inquiry from ${formData.name}`
+          `[${activeScopeLabel}] Portfolio Inquiry from ${formData.name}`
         );
         const mailtoBody = encodeURIComponent(
-          `Hi Ganang,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+          `Hi Ganang,\n\nScope: ${activeScopeLabel}\nName: ${formData.name}\nEmail: ${formData.email}\n\nBrief:\n${formData.message}`
         );
         window.location.href = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
       }
     } catch {
       const mailtoSubject = encodeURIComponent(
-        `Portfolio Inquiry from ${formData.name}`
+        `[${activeScopeLabel}] Portfolio Inquiry from ${formData.name}`
       );
       const mailtoBody = encodeURIComponent(
-        `Hi Ganang,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+        `Hi Ganang,\n\nScope: ${activeScopeLabel}\nName: ${formData.name}\nEmail: ${formData.email}\n\nBrief:\n${formData.message}`
       );
       window.location.href = `mailto:${contactEmail}?subject=${mailtoSubject}&body=${mailtoBody}`;
     } finally {
@@ -109,63 +124,147 @@ export const ContactSection = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const channelDirectory = [
+    {
+      index: "01",
+      name: "Instagram",
+      handle: "@gans.putra_",
+      href: siteConfig.links.instagram,
+    },
+    {
+      index: "02",
+      name: "TikTok (gstrafx)",
+      handle: "@gstra.fx",
+      href: siteConfig.links.tiktok,
+    },
+    {
+      index: "03",
+      name: "YouTube (GexVex)",
+      handle: "@gexvexedit",
+      href: siteConfig.links.youtube,
+    },
+    {
+      index: "04",
+      name: "GitHub (Gansputra)",
+      handle: "github.com/gansputra",
+      href: siteConfig.links.github,
+    },
+    {
+      index: "05",
+      name: "Discord",
+      handle: "Direct Profile",
+      href: "https://discord.com/users/720786910745985124",
+    },
+  ];
+
   return (
     <section
       id="contact"
-      aria-label="Contact and Inquiries"
+      aria-label="Contact and Commission Brief"
       className="w-screen h-full flex-shrink-0 pt-16 pb-12 px-5 sm:px-8 lg:px-12 flex items-center"
     >
       <div
         data-inner-scroll
-        className="max-w-[1440px] mx-auto w-full max-h-full overflow-y-auto no-scrollbar py-6 sm:py-8 flex flex-col justify-between gap-6"
+        className="max-w-[1440px] mx-auto w-full max-h-full overflow-y-auto no-scrollbar py-5 sm:py-8 flex flex-col justify-between gap-6"
       >
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-border">
+        {/* Top Header + Live Jakarta Status */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-border">
           <div className="space-y-2">
-            <span className="block text-[11px] font-mono uppercase tracking-[0.2em] text-primary">
-              04 / Contact
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-foreground leading-none">
-              Let&apos;s Build Something
-              <span className="text-muted-foreground"> Memorable.</span>
-            </h2>
+            <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.2em]">
+              <span className="text-primary">04 / Contact</span>
+              <span className="h-[1px] w-8 bg-border" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-emerald-500 font-semibold">
+                <span className="w-1.5 h-1.5 bg-emerald-500" aria-hidden="true" />
+                Available for Commissions
+              </span>
+            </div>
+
+            {/* Oversized 1-Click Copy Email Headline */}
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              title="Click to copy email address"
+              className="group text-left flex flex-wrap items-center gap-3 sm:gap-4 cursor-pointer"
+            >
+              <span className="font-display font-bold text-[clamp(1.35rem,3.4vw,2.85rem)] tracking-tight text-foreground group-hover:text-primary transition-colors break-all leading-none">
+                {contactEmail}
+              </span>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] font-mono uppercase tracking-[0.16em] transition-colors",
+                  copiedEmail
+                    ? "border-emerald-500 text-emerald-500"
+                    : "border-border text-muted-foreground group-hover:border-primary group-hover:text-foreground"
+                )}
+              >
+                {copiedEmail ? <Check size={11} /> : <Copy size={11} />}
+                <span>{copiedEmail ? "Copied" : "Copy"}</span>
+              </span>
+            </button>
           </div>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-md leading-relaxed">
-            {persona === "gexvex"
-              ? "Inquiries for GexVex AMV edits, After Effects motion direction, and collaborations."
-              : persona === "gstrafx"
-              ? "Inquiries for gstrafx graphic posters, typography, and visual art commissions."
-              : persona === "gansputra"
-              ? "Inquiries for Gansputra fullstack web engineering and software projects."
-              : "Available for web engineering, AMV motion editing, and graphic art commissions."}
-          </p>
+
+          {/* Live Jakarta Time Readout */}
+          <div className="flex items-center gap-4 text-[11px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
+            <span>Jakarta, ID</span>
+            <span className="text-border">•</span>
+            <span className="text-foreground font-bold tabular-nums">
+              {localTime || "--:--:--"} WIB
+            </span>
+          </div>
         </div>
 
-        {/* 2-Column Editorial Inquiry Desk */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          {/* Left: Form (7 cols) */}
-          <div className="lg:col-span-7 border border-border bg-card/50 p-5 sm:p-7">
+        {/* Main Split: Underline Creative Brief (7 cols) + Directory (5 cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left: Underline Editorial Commission Brief */}
+          <div className="lg:col-span-7">
             {isSubmitted ? (
-              <div className="text-center py-14 flex flex-col items-center gap-4">
-                <CheckCircle size={36} className="text-primary" />
-                <div className="space-y-1">
-                  <h3 className="font-display text-xl font-bold uppercase text-foreground">
-                    Message Sent Successfully
-                  </h3>
-                  <p className="text-sm text-muted-foreground max-w-sm">
-                    Thank you for reaching out. I&apos;ll review your inquiry and reply shortly.
-                  </p>
-                </div>
+              <div className="py-12 border-y border-border flex flex-col items-start gap-3">
+                <CheckCircle size={28} className="text-primary" />
+                <h3 className="font-display text-2xl font-bold uppercase text-foreground">
+                  Brief Dispatched
+                </h3>
+                <p className="text-sm text-muted-foreground max-w-md">
+                  Thank you for reaching out. I&apos;ve received your {activeScopeLabel} inquiry
+                  and will respond shortly.
+                </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Interactive Scope Selector Chips */}
+                <div className="space-y-2">
+                  <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                    01 / Select Scope
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {BRIEF_SCOPES.map((scope) => {
+                      const isSelected = activeScope === scope.id;
+                      return (
+                        <button
+                          key={scope.id}
+                          type="button"
+                          onClick={() => setSelectedScope(scope.id)}
+                          className={cn(
+                            "px-3 py-1.5 border text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer",
+                            isSelected
+                              ? "border-primary bg-primary text-primary-foreground font-semibold"
+                              : "border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground"
+                          )}
+                        >
+                          {scope.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Underline Inputs Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div className="space-y-1">
                     <label
                       htmlFor="contact-name"
-                      className="block text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-muted-foreground"
+                      className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground"
                     >
-                      Your Name
+                      02 / Your Name
                     </label>
                     <input
                       id="contact-name"
@@ -175,15 +274,16 @@ export const ContactSection = () => {
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="John Doe"
-                      className="w-full bg-background border border-border px-3.5 py-2.5 text-sm text-foreground focus:border-primary outline-none transition-colors placeholder:text-muted-foreground/40"
+                      className="w-full bg-transparent border-0 border-b border-border focus:border-primary px-0 py-2.5 text-sm sm:text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground/35"
                     />
                   </div>
-                  <div className="space-y-1.5">
+
+                  <div className="space-y-1">
                     <label
                       htmlFor="contact-email"
-                      className="block text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-muted-foreground"
+                      className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground"
                     >
-                      Email Address
+                      03 / Email Address
                     </label>
                     <input
                       id="contact-email"
@@ -193,140 +293,86 @@ export const ContactSection = () => {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="john@example.com"
-                      className="w-full bg-background border border-border px-3.5 py-2.5 text-sm text-foreground focus:border-primary outline-none transition-colors placeholder:text-muted-foreground/40"
+                      className="w-full bg-transparent border-0 border-b border-border focus:border-primary px-0 py-2.5 text-sm sm:text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground/35"
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                {/* Underline Project Brief Textarea */}
+                <div className="space-y-1">
                   <label
                     htmlFor="contact-message"
-                    className="block text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-muted-foreground"
+                    className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground"
                   >
-                    Project Details / Message
+                    04 / Project Brief
                   </label>
                   <textarea
                     id="contact-message"
                     required
                     name="message"
-                    rows={4}
+                    rows={3}
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="Tell me about your project, timeline, or creative inquiry..."
-                    className="w-full bg-background border border-border px-3.5 py-2.5 text-sm text-foreground focus:border-primary outline-none transition-colors resize-none placeholder:text-muted-foreground/40"
+                    placeholder="Share your goals, timeline, references, or project details..."
+                    className="w-full bg-transparent border-0 border-b border-border focus:border-primary px-0 py-2.5 text-sm sm:text-base text-foreground outline-none transition-colors resize-none placeholder:text-muted-foreground/35"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 bg-foreground text-background hover:bg-primary hover:text-primary-foreground font-mono font-semibold text-xs uppercase tracking-[0.18em] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  <span>{isSubmitting ? "Sending Inquiry..." : "Send Message"}</span>
-                  <Send size={13} />
-                </button>
+                {/* Submit Row */}
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground">
+                    Tag: <span className="text-foreground">{activeScopeLabel}</span>
+                  </span>
+
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="group inline-flex items-center gap-3 px-7 py-3.5 bg-foreground text-background hover:bg-primary hover:text-primary-foreground font-mono font-semibold text-xs uppercase tracking-[0.18em] transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <span>{isSubmitting ? "Sending Brief..." : "Dispatch Brief"}</span>
+                    <Send
+                      size={13}
+                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </button>
+                </div>
               </form>
             )}
           </div>
 
-          {/* Right: Direct Desk Info (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            {/* Status & Jakarta Time */}
-            <div className="border border-border bg-card/50 p-5 space-y-3">
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em]">
-                <span className="text-muted-foreground">Status</span>
-                <span className="inline-flex items-center gap-1.5 text-emerald-500 font-semibold">
-                  <span className="w-1.5 h-1.5 bg-emerald-500" aria-hidden="true" />
-                  Available for Work
-                </span>
-              </div>
+          {/* Right: Editorial Channels Directory (5 cols) */}
+          <div className="lg:col-span-5 space-y-3">
+            <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+              Direct Channels
+            </span>
 
-              <div className="flex items-center justify-between pt-2 border-t border-border">
-                <div className="flex items-center gap-2.5">
-                  <Clock size={16} className="text-primary" />
-                  <div>
-                    <span className="block text-[10px] font-mono uppercase text-muted-foreground">
-                      WIB • GMT+7
+            <div className="border-t border-border">
+              {channelDirectory.map((ch) => (
+                <a
+                  key={ch.index}
+                  href={ch.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group py-3 border-b border-border flex items-center justify-between gap-4 transition-colors hover:border-primary"
+                >
+                  <div className="flex items-baseline gap-3 min-w-0">
+                    <span className="text-[10px] font-mono text-primary font-bold">
+                      {ch.index}
                     </span>
-                    <span className="text-lg font-mono font-bold text-foreground">
-                      {localTime || "--:--:--"}
+                    <span className="font-display font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
+                      {ch.name}
                     </span>
                   </div>
-                </div>
-                <span className="text-xs font-mono text-muted-foreground">
-                  Jakarta, ID
-                </span>
-              </div>
-            </div>
 
-            {/* Direct Email Copy */}
-            <div className="border border-border bg-card/50 p-5 space-y-2.5">
-              <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
-                Direct Email
-              </span>
-              <div className="flex items-center justify-between gap-2 bg-background border border-border px-3 py-2">
-                <span className="text-xs font-mono text-foreground truncate">
-                  {contactEmail}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className={cn(
-                    "px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-wider border transition-colors flex items-center gap-1 flex-shrink-0 cursor-pointer",
-                    copiedEmail
-                      ? "border-emerald-500 text-emerald-500"
-                      : "border-border text-foreground hover:border-primary hover:text-primary"
-                  )}
-                >
-                  {copiedEmail ? <Check size={11} /> : <Copy size={11} />}
-                  <span>{copiedEmail ? "Copied" : "Copy"}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Social Channels */}
-            <div className="border border-border bg-card/50 p-5 space-y-3">
-              <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
-                Channels
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3 gap-2">
-                <a
-                  href={siteConfig.links.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-3 py-2.5 border border-border hover:border-primary text-xs font-mono text-foreground transition-colors group"
-                >
-                  <span className="flex items-center gap-2">
-                    <Instagram size={13} className="text-primary" />
-                    <span>Instagram</span>
-                  </span>
-                  <ArrowUpRight size={12} className="text-muted-foreground group-hover:text-primary" />
+                  <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground group-hover:text-foreground transition-colors">
+                    <span className="truncate">{ch.handle}</span>
+                    <ArrowUpRight
+                      size={13}
+                      className="flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                    />
+                  </div>
                 </a>
-                <a
-                  href={siteConfig.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-3 py-2.5 border border-border hover:border-primary text-xs font-mono text-foreground transition-colors group"
-                >
-                  <span className="flex items-center gap-2">
-                    <Github size={13} className="text-primary" />
-                    <span>GitHub</span>
-                  </span>
-                  <ArrowUpRight size={12} className="text-muted-foreground group-hover:text-primary" />
-                </a>
-                <a
-                  href="https://discord.com/users/720786910745985124"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between px-3 py-2.5 border border-border hover:border-primary text-xs font-mono text-foreground transition-colors group"
-                >
-                  <span className="flex items-center gap-2">
-                    <MessageCircle size={13} className="text-primary" />
-                    <span>Discord</span>
-                  </span>
-                  <ArrowUpRight size={12} className="text-muted-foreground group-hover:text-primary" />
-                </a>
-              </div>
+              ))}
             </div>
           </div>
         </div>
