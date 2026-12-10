@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { ArrowRight, Layers } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
 import { usePersona, PersonaMode } from "@/context/PersonaContext";
 import { useSettings } from "@/context/SettingsContext";
 import { selectedWorks } from "@/data/selectedWorks";
+import { siteConfig } from "@/config/siteConfig";
 import { cn } from "@/lib/utils";
 
 type HoveredCol = "gstrafx" | "gexvex" | "gansputra" | null;
@@ -22,6 +23,8 @@ interface PortalColumn {
   accentColor: string;
   workFilter: "gfx" | "amv" | "dev";
   countLabel: string;
+  socialLabel: string;
+  socialUrl: string;
 }
 
 const PORTAL_COLUMNS: PortalColumn[] = [
@@ -37,6 +40,8 @@ const PORTAL_COLUMNS: PortalColumn[] = [
     accentColor: "#E85D2A",
     workFilter: "gfx",
     countLabel: "6 Works",
+    socialLabel: "TikTok • @gstra.fx",
+    socialUrl: siteConfig.links.tiktok,
   },
   {
     id: "gansputra",
@@ -50,6 +55,8 @@ const PORTAL_COLUMNS: PortalColumn[] = [
     accentColor: "#F28C28",
     workFilter: "dev",
     countLabel: "3 Projects",
+    socialLabel: "GitHub • @gansputra",
+    socialUrl: siteConfig.links.github,
   },
   {
     id: "gexvex",
@@ -62,7 +69,9 @@ const PORTAL_COLUMNS: PortalColumn[] = [
     image: "/images/gfx/sukunagfx.png",
     accentColor: "#D92D3A",
     workFilter: "amv",
-    countLabel: "3 AMVs • @gexvexedit",
+    countLabel: "3 AMVs",
+    socialLabel: "YouTube • @gexvexedit",
+    socialUrl: siteConfig.links.youtube,
   },
 ];
 
@@ -226,6 +235,17 @@ export const HeroSection = () => {
                 </div>
 
                 <div className="relative z-10 mt-auto space-y-3 max-w-md">
+                  <a
+                    href={col.socialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-border bg-background/80 hover:border-primary text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    <span>{col.socialLabel}</span>
+                    <ArrowUpRight size={11} style={{ color: col.accentColor }} />
+                  </a>
+
                   <div>
                     <h1 className="font-display font-bold uppercase text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] text-foreground">
                       {col.handle}
@@ -350,6 +370,17 @@ export const HeroSection = () => {
 
               {/* Lower-Mid Identity Block */}
               <div className="relative z-10 mt-auto mb-2 sm:mb-6 py-2 space-y-2 sm:space-y-3 max-w-md">
+                <a
+                  href={col.socialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-border bg-background/80 hover:border-primary text-[10px] font-mono uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <span>{col.socialLabel}</span>
+                  <ArrowUpRight size={11} style={{ color: col.accentColor }} />
+                </a>
+
                 <h1 className="font-display font-bold uppercase text-[clamp(1.75rem,3.6vw,3.6rem)] leading-[0.92] tracking-[-0.04em] text-foreground transition-transform duration-300 group-hover:translate-x-1">
                   {col.handle}
                 </h1>
