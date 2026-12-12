@@ -16,6 +16,7 @@ import { UnifiedWork, WorkDiscipline } from "@/types/work";
 import { WorkDetailModal } from "@/components/works/WorkDetailModal";
 import { useActiveSection, WorksFilter } from "@/context/ActiveSectionContext";
 import { usePersona } from "@/context/PersonaContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 const DISCIPLINE_LINKS: Record<
@@ -39,6 +40,7 @@ const DISCIPLINE_LINKS: Record<
 export const SelectedWorksSection = () => {
   const { activeIndex, worksFilter: filter, setWorksFilter: setFilter } = useActiveSection();
   const { persona } = usePersona();
+  const { lang } = useLanguage();
   const [selectedWorkId, setSelectedWorkId] = useState<string>(selectedWorks[0].id);
   const [modalWork, setModalWork] = useState<UnifiedWork | null>(null);
 
@@ -145,7 +147,7 @@ export const SelectedWorksSection = () => {
   };
 
   const filterTabs: { id: WorksFilter; label: string; count: number }[] = [
-    { id: "all", label: "All", count: selectedWorks.length },
+    { id: "all", label: lang === "id" ? "Semua" : "All", count: selectedWorks.length },
     {
       id: "amv",
       label: "AMV",
@@ -169,7 +171,7 @@ export const SelectedWorksSection = () => {
     <section
       id="works"
       aria-label="Selected Works Exhibition Wall"
-      className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-11 sm:pb-12 flex flex-col justify-between overflow-hidden"
+      className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-[66px] sm:pb-[70px] flex flex-col justify-between overflow-hidden"
     >
       {/* Top Header + Discipline Filter */}
       <div className="max-w-[1440px] mx-auto w-full px-5 sm:px-8 lg:px-12 pt-3 sm:pt-4 pb-2.5 border-b border-border flex flex-col md:flex-row md:items-end justify-between gap-2.5">
@@ -181,6 +183,8 @@ export const SelectedWorksSection = () => {
               ? "GexVex — AMV"
               : persona === "gansputra"
               ? "Gansputra — Engineering"
+              : lang === "id"
+              ? "Karya Pilihan"
               : "Selected Works"}
           </h2>
           <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
@@ -325,6 +329,22 @@ export const SelectedWorksSection = () => {
                   </div>
                 )}
 
+                {/* Subtle Border Sweep on Active Exhibition Frame */}
+                {isActive && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 inset-x-0 h-[1px] overflow-hidden z-30"
+                  >
+                    <div
+                      className="border-sweep-bar h-full w-1/3"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, transparent, var(--primary), transparent)",
+                      }}
+                    />
+                  </div>
+                )}
+
                 <div className={cn("relative w-full", isDev ? "h-[calc(100%-1.5rem)]" : "h-full")}>
                   <Image
                     src={work.image}
@@ -332,7 +352,7 @@ export const SelectedWorksSection = () => {
                     fill
                     sizes="(max-width: 640px) 85vw, (max-width: 1024px) 55vw, 540px"
                     className={cn(
-                      "transition-transform duration-700 group-hover:scale-[1.03]",
+                      "chromatic-hover transition-transform duration-700 group-hover:scale-[1.03]",
                       isDev ? "object-cover object-top" : "object-cover object-center"
                     )}
                   />
@@ -371,8 +391,9 @@ export const SelectedWorksSection = () => {
               {/* Plate Title Caption */}
               <div className="mt-2.5 flex items-baseline justify-between gap-4 max-w-[300px] sm:max-w-none">
                 <h3
+                  data-text={work.title}
                   className={cn(
-                    "font-display font-bold text-sm sm:text-base tracking-tight truncate transition-colors",
+                    "glitch-title font-display font-bold text-sm sm:text-base tracking-tight truncate transition-colors",
                     isActive ? "text-foreground" : "text-foreground/75"
                   )}
                 >

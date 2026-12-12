@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useActiveSection } from "@/context/ActiveSectionContext";
 import { usePersona, PersonaMode } from "@/context/PersonaContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 const PERSONA_OPTIONS: {
@@ -21,7 +22,17 @@ const PERSONA_OPTIONS: {
 export const Navbar = () => {
   const { activeIndex, goToIndex, setWorksFilter, sections } = useActiveSection();
   const { persona, setPersona } = usePersona();
+  const { lang, toggleLang } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const getSectionLabel = (id: string, fallback: string) => {
+    if (lang === "en") return fallback;
+    if (id === "hero") return "Beranda";
+    if (id === "works") return "Karya";
+    if (id === "about") return "Praktik";
+    if (id === "contact") return "Kontak";
+    return fallback;
+  };
 
   const handleNav = (index: number) => {
     goToIndex(index);
@@ -95,7 +106,7 @@ export const Navbar = () => {
                 <span className={cn("text-[10px]", isActive ? "text-primary" : "text-muted-foreground/60")}>
                   {section.index}
                 </span>
-                <span>{section.label}</span>
+                <span>{getSectionLabel(section.id, section.label)}</span>
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -134,6 +145,16 @@ export const Navbar = () => {
               );
             })}
           </div>
+
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label="Switch language"
+            title={lang === "en" ? "Ganti ke Bahasa Indonesia" : "Switch to English"}
+            className="h-9 px-2.5 border border-border text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer"
+          >
+            {lang.toUpperCase()}
+          </button>
 
           <ThemeToggle />
 
@@ -203,7 +224,7 @@ export const Navbar = () => {
               >
                 <div className="flex items-center gap-3">
                   <span className="text-[10px] text-muted-foreground">{section.index}</span>
-                  <span>{section.label}</span>
+                  <span>{getSectionLabel(section.id, section.label)}</span>
                 </div>
                 {isActive && <span className="w-1.5 h-1.5 bg-primary" />}
               </button>

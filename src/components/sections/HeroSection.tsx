@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
 import { usePersona, PersonaMode } from "@/context/PersonaContext";
 import { useSettings } from "@/context/SettingsContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { selectedWorks } from "@/data/selectedWorks";
 import { siteConfig } from "@/config/siteConfig";
 import { cn } from "@/lib/utils";
@@ -112,8 +113,18 @@ export const HeroSection = () => {
   const { goToWorksWithFilter } = useActiveSection();
   const { persona, setPersona } = usePersona();
   const { reducedMotion } = useSettings();
+  const { lang } = useLanguage();
   const [hoveredCol, setHoveredCol] = useState<HoveredCol>(null);
   const [mobileColId, setMobileColId] = useState<Exclude<PersonaMode, "unified">>("gansputra");
+
+  const getColDesc = (col: PortalColumn) => {
+    if (lang === "en") return col.description;
+    if (col.id === "gstrafx")
+      return "Poster anime & otomotif kontras tinggi, tipografi editorial, dan identitas visual.";
+    if (col.id === "gansputra")
+      return "Aplikasi web dan antarmuka fungsional yang dibangun dengan Next.js, TypeScript, dan Python/Flask.";
+    return "Anime Music Video sinematik, sinkronisasi velocity flow, dan kompositing VFX After Effects.";
+  };
 
   const activeCol: HoveredCol =
     hoveredCol ?? (persona !== "unified" ? persona : null);
@@ -140,7 +151,7 @@ export const HeroSection = () => {
     <section
       id="hero"
       aria-label="Choose Identity Portal"
-      className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-11 sm:pb-12 flex flex-col relative overflow-hidden"
+      className="w-screen h-full flex-shrink-0 pt-14 sm:pt-16 pb-[66px] sm:pb-[70px] flex flex-col relative overflow-hidden"
     >
       {/* ======================================================
           MOBILE & TABLET ONLY (< lg): SLIDING 3-CARD TRACK + SLIDING TAB
@@ -247,7 +258,10 @@ export const HeroSection = () => {
                   </a>
 
                   <div>
-                    <h1 className="font-display font-bold uppercase text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] text-foreground">
+                    <h1
+                      data-text={col.handle}
+                      className="glitch-title font-display font-bold uppercase text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] text-foreground"
+                    >
                       {col.handle}
                     </h1>
                     <p
@@ -259,7 +273,7 @@ export const HeroSection = () => {
                   </div>
 
                   <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                    {col.description}
+                    {getColDesc(col)}
                   </p>
 
                   <div className="flex items-center gap-2.5 pt-2">
@@ -268,7 +282,7 @@ export const HeroSection = () => {
                       onClick={() => handleEnterPortal(col)}
                       className="flex-1 py-3 px-4 bg-foreground text-background hover:bg-primary hover:text-primary-foreground text-[11px] font-mono font-semibold uppercase tracking-[0.16em] transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>Enter {col.handle}</span>
+                      <span>{lang === "id" ? `Masuk ${col.handle}` : `Enter ${col.handle}`}</span>
                       <ArrowRight size={14} />
                     </button>
 
@@ -278,7 +292,7 @@ export const HeroSection = () => {
                       className="py-3 px-4 border border-border bg-background/80 text-[11px] font-mono uppercase tracking-[0.14em] text-foreground hover:border-primary transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Layers size={13} className="text-primary" />
-                      <span>All ({selectedWorks.length})</span>
+                      <span>{lang === "id" ? `Semua (${selectedWorks.length})` : `All (${selectedWorks.length})`}</span>
                     </button>
                   </div>
                 </div>
@@ -334,12 +348,27 @@ export const HeroSection = () => {
                   priority
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className={cn(
-                    "object-cover object-center transition-transform duration-700 group-hover:scale-105",
+                    "chromatic-hover object-cover object-center transition-transform duration-700 group-hover:scale-105",
                     isFocused && "scale-105"
                   )}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/55" />
               </div>
+
+              {/* Subtle Top Light Sweep on Focused Portal */}
+              {isFocused && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 inset-x-0 h-[1px] overflow-hidden z-20"
+                >
+                  <div
+                    className="border-sweep-bar h-full w-1/3"
+                    style={{
+                      background: `linear-gradient(90deg, transparent, ${col.accentColor}, transparent)`,
+                    }}
+                  />
+                </div>
+              )}
 
               {/* Architectural Corner Registration Marks */}
               <CornerMarks color={col.accentColor} active={isFocused} />
@@ -381,7 +410,10 @@ export const HeroSection = () => {
                   <ArrowUpRight size={11} style={{ color: col.accentColor }} />
                 </a>
 
-                <h1 className="font-display font-bold uppercase text-[clamp(1.75rem,3.6vw,3.6rem)] leading-[0.92] tracking-[-0.04em] text-foreground transition-transform duration-300 group-hover:translate-x-1">
+                <h1
+                  data-text={col.handle}
+                  className="glitch-title font-display font-bold uppercase text-[clamp(1.75rem,3.6vw,3.6rem)] leading-[0.92] tracking-[-0.04em] text-foreground transition-transform duration-300 group-hover:translate-x-1"
+                >
                   {col.handle}
                 </h1>
                 <p
@@ -391,14 +423,14 @@ export const HeroSection = () => {
                   {col.role}
                 </p>
                 <p className="hidden sm:block text-xs lg:text-sm text-muted-foreground leading-relaxed">
-                  {col.description}
+                  {getColDesc(col)}
                 </p>
               </div>
 
               {/* Bottom Enter Action */}
               <div className="relative z-10 flex items-center justify-between pt-2.5 border-t border-border/70">
                 <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em] text-foreground group-hover:text-primary transition-colors flex items-center gap-2 font-semibold">
-                  <span>Enter {col.handle}</span>
+                  <span>{lang === "id" ? `Masuk ${col.handle}` : `Enter ${col.handle}`}</span>
                   <ArrowRight
                     size={13}
                     className="transition-transform duration-200 group-hover:translate-x-1.5"
@@ -417,10 +449,14 @@ export const HeroSection = () => {
       <button
         type="button"
         onClick={handleEnterUnified}
-        className="hidden lg:inline-flex items-center gap-2 px-4 py-2 bg-background/95 border border-border hover:border-primary text-[10px] font-mono uppercase tracking-[0.18em] text-foreground hover:text-primary transition-colors absolute bottom-16 left-1/2 -translate-x-1/2 z-20 cursor-pointer shadow-lg"
+        className="hidden lg:inline-flex items-center gap-2 px-4 py-2 bg-background/95 border border-border hover:border-primary text-[10px] font-mono uppercase tracking-[0.18em] text-foreground hover:text-primary transition-colors absolute bottom-20 left-1/2 -translate-x-1/2 z-20 cursor-pointer shadow-lg"
       >
         <Layers size={12} className="text-primary" />
-        <span>Explore All ({selectedWorks.length})</span>
+        <span>
+          {lang === "id"
+            ? `Lihat Semua (${selectedWorks.length})`
+            : `Explore All (${selectedWorks.length})`}
+        </span>
       </button>
     </section>
   );

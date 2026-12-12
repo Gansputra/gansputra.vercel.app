@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Send, CheckCircle, ArrowUpRight, Copy, Check } from "lucide-react";
+import { Send, CheckCircle, ArrowUpRight, Copy, Check, FileText } from "lucide-react";
 import { siteConfig } from "@/config/siteConfig";
 import { usePersona } from "@/context/PersonaContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { WorkflowModal } from "@/components/contact/WorkflowModal";
 import { cn } from "@/lib/utils";
 
 const BRIEF_SCOPES = [
@@ -17,7 +19,10 @@ type ScopeId = (typeof BRIEF_SCOPES)[number]["id"];
 
 export const ContactSection = () => {
   const { persona } = usePersona();
+  const { lang } = useLanguage();
+  const isId = lang === "id";
   const [selectedScope, setSelectedScope] = useState<ScopeId | null>(null);
+  const [workflowOpen, setWorkflowOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -161,7 +166,7 @@ export const ContactSection = () => {
     <section
       id="contact"
       aria-label="Contact and Commission Brief"
-      className="w-screen h-full flex-shrink-0 pt-16 pb-12 px-5 sm:px-8 lg:px-12 flex items-center"
+      className="w-screen h-full flex-shrink-0 pt-16 pb-[66px] sm:pb-[70px] px-5 sm:px-8 lg:px-12 flex items-center"
     >
       <div
         data-inner-scroll
@@ -175,7 +180,7 @@ export const ContactSection = () => {
               <span className="h-[1px] w-8 bg-border" aria-hidden="true" />
               <span className="inline-flex items-center gap-1.5 text-emerald-500 font-semibold">
                 <span className="w-1.5 h-1.5 bg-emerald-500" aria-hidden="true" />
-                Available for Commissions
+                {isId ? "Tersedia untuk Komisi" : "Available for Commissions"}
               </span>
             </div>
 
@@ -329,7 +334,15 @@ export const ContactSection = () => {
                     disabled={isSubmitting}
                     className="group inline-flex items-center gap-3 px-7 py-3.5 bg-foreground text-background hover:bg-primary hover:text-primary-foreground font-mono font-semibold text-xs uppercase tracking-[0.18em] transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    <span>{isSubmitting ? "Sending Brief..." : "Dispatch Brief"}</span>
+                    <span>
+                      {isSubmitting
+                        ? isId
+                          ? "Mengirim..."
+                          : "Sending Brief..."
+                        : isId
+                        ? "Kirim Brief"
+                        : "Dispatch Brief"}
+                    </span>
                     <Send
                       size={13}
                       className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -342,9 +355,20 @@ export const ContactSection = () => {
 
           {/* Right: Editorial Channels Directory (5 cols) */}
           <div className="lg:col-span-5 space-y-3">
-            <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-              Direct Channels
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="block text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                {isId ? "Kanal Langsung" : "Direct Channels"}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setWorkflowOpen(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-border hover:border-primary text-[10px] font-mono uppercase tracking-[0.14em] text-foreground hover:text-primary transition-colors cursor-pointer"
+              >
+                <FileText size={11} />
+                <span>{isId ? "Alur Kerja & FAQ" : "Workflow & FAQ"}</span>
+              </button>
+            </div>
 
             <div className="border-t border-border">
               {channelDirectory.map((ch) => (
@@ -383,6 +407,7 @@ export const ContactSection = () => {
           <span>AMV Editor — Visual Artist — Developer</span>
         </div>
       </div>
+      <WorkflowModal isOpen={workflowOpen} onClose={() => setWorkflowOpen(false)} />
     </section>
   );
 };

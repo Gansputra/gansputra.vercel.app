@@ -5,31 +5,41 @@ import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
 import { usePersona } from "@/context/PersonaContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { GitHubPulse } from "@/components/ui/GitHubPulse";
 import { siteConfig } from "@/config/siteConfig";
 import { cn } from "@/lib/utils";
 
 export const AboutSection = () => {
   const { goToIndex } = useActiveSection();
   const { persona } = usePersona();
+  const { lang } = useLanguage();
+  const isId = lang === "id";
 
   const disciplines = [
     {
       index: "01",
       title: "AMV Editor",
-      timeline: "2023 — Present • 3+ Years",
-      desc: "After Effects storytelling, velocity flow synchronization, VFX compositing, and cinematic color grading.",
+      timeline: isId ? "2023 — Sekarang • 3+ Tahun" : "2023 — Present • 3+ Years",
+      desc: isId
+        ? "Storytelling After Effects, sinkronisasi velocity flow, kompositing VFX, dan color grading sinematik."
+        : "After Effects storytelling, velocity flow synchronization, VFX compositing, and cinematic color grading.",
     },
     {
       index: "02",
       title: "Visual Artist",
-      timeline: "2023 — Present • 3+ Years",
-      desc: "High-contrast anime & automotive posters, editorial typography, and visual systems for digital creators.",
+      timeline: isId ? "2023 — Sekarang • 3+ Tahun" : "2023 — Present • 3+ Years",
+      desc: isId
+        ? "Poster anime & otomotif kontras tinggi, tipografi editorial, dan sistem identitas visual kreator."
+        : "High-contrast anime & automotive posters, editorial typography, and visual systems for digital creators.",
     },
     {
       index: "03",
       title: "Developer",
-      timeline: "2025 — Present • 1+ Years",
-      desc: "Engineering responsive, maintainable web applications with Next.js, React, TypeScript, and Python/Flask.",
+      timeline: isId ? "2025 — Sekarang • 1+ Tahun" : "2025 — Present • 1+ Years",
+      desc: isId
+        ? "Membangun aplikasi web responsif dan terstruktur rapi dengan Next.js, React, TypeScript, dan Python/Flask."
+        : "Engineering responsive, maintainable web applications with Next.js, React, TypeScript, and Python/Flask.",
     },
   ];
 
@@ -37,7 +47,7 @@ export const AboutSection = () => {
     <section
       id="about"
       aria-label="Practice and Biography"
-      className="w-screen h-full flex-shrink-0 pt-16 pb-12 px-5 sm:px-8 lg:px-12 flex items-center"
+      className="w-screen h-full flex-shrink-0 pt-16 pb-[66px] sm:pb-[70px] px-5 sm:px-8 lg:px-12 flex items-center"
     >
       <div
         data-inner-scroll
@@ -127,17 +137,38 @@ export const AboutSection = () => {
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight text-foreground leading-[0.98]">
-                Behind the Lens
-                <br />
-                &amp; the Code.
+                {isId ? (
+                  <>
+                    Di Balik Lensa
+                    <br />
+                    &amp; Baris Kode.
+                  </>
+                ) : (
+                  <>
+                    Behind the Lens
+                    <br />
+                    &amp; the Code.
+                  </>
+                )}
               </h2>
 
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-2xl">
-                I&apos;m <span className="text-foreground font-semibold">Gansputra</span>, a
-                multidisciplinary creative bridging software engineering with cinematic
-                digital art. My journey began with video storytelling and kinetic
-                editing, which evolved into building responsive, cleanly architected
-                web experiences.
+                {isId ? (
+                  <>
+                    Saya <span className="text-foreground font-semibold">Gansputra</span>,
+                    kreator multidisiplin yang menjembatani rekayasa perangkat lunak dengan
+                    seni digital. Berawal dari video storytelling dan editing kinetik, lalu
+                    berkembang membangun pengalaman web yang responsif dan bersih.
+                  </>
+                ) : (
+                  <>
+                    I&apos;m <span className="text-foreground font-semibold">Gansputra</span>, a
+                    multidisciplinary creative bridging software engineering with cinematic
+                    digital art. My journey began with video storytelling and kinetic
+                    editing, which evolved into building responsive, cleanly architected
+                    web experiences.
+                  </>
+                )}
               </p>
             </div>
 
@@ -168,13 +199,16 @@ export const AboutSection = () => {
               ))}
             </div>
 
+            {/* Live GitHub Telemetry Strip */}
+            <GitHubPulse />
+
             <div className="flex items-center justify-between pt-1">
               <button
                 type="button"
                 onClick={() => goToIndex(3)}
                 className="group inline-flex items-center gap-2.5 text-xs font-mono font-semibold uppercase tracking-[0.16em] text-foreground hover:text-primary transition-colors cursor-pointer"
               >
-                <span>Proceed to Inquiries</span>
+                <span>{isId ? "Lanjut ke Kontak" : "Proceed to Inquiries"}</span>
                 <ArrowRight
                   size={14}
                   className="transition-transform duration-200 group-hover:translate-x-1"

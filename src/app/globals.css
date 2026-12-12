@@ -168,6 +168,185 @@
   animation: modalFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* 1. Micro-Glitch Slice on Hover (Editorial, 280ms) */
+@keyframes glitchSliceTop {
+  0% {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(12% 0 68% 0);
+    opacity: 0;
+  }
+  20% {
+    transform: translate3d(-3px, -1px, 0);
+    clip-path: inset(15% 0 60% 0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(3px, 1px, 0);
+    clip-path: inset(42% 0 32% 0);
+    opacity: 0.75;
+  }
+  80% {
+    transform: translate3d(-2px, 0, 0);
+    clip-path: inset(8% 0 74% 0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+  }
+}
+
+@keyframes glitchSliceBottom {
+  0% {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(68% 0 10% 0);
+    opacity: 0;
+  }
+  25% {
+    transform: translate3d(3px, 1px, 0);
+    clip-path: inset(64% 0 14% 0);
+    opacity: 0.8;
+  }
+  60% {
+    transform: translate3d(-3px, -1px, 0);
+    clip-path: inset(35% 0 42% 0);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+}
+
+.glitch-title {
+  position: relative;
+}
+
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glitch-title::before {
+  color: #e85d2a;
+}
+
+.glitch-title::after {
+  color: #38bdf8;
+}
+
+.group:hover .glitch-title::before,
+.glitch-title:hover::before {
+  animation: glitchSliceTop 280ms steps(2, end) forwards;
+}
+
+.group:hover .glitch-title::after,
+.glitch-title:hover::after {
+  animation: glitchSliceBottom 280ms steps(2, end) forwards;
+}
+
+/* 2. Infinite Kinetic Marquee Loop */
+@keyframes marqueeLoop {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeLoop 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* 3. Studio Border Light Sweep Loop */
+@keyframes borderSweep {
+  0%,
+  72% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(220%);
+    opacity: 0;
+  }
+}
+
+.border-sweep-bar {
+  animation: borderSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* 4. Chromatic Glitch Flash on Artwork Hover (220ms impact frame) */
+@keyframes chromaticFlash {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: none;
+  }
+  30% {
+    transform: translate3d(-2px, 1px, 0) scale(1.025);
+    filter: drop-shadow(2px 0 0 rgba(217, 45, 58, 0.7))
+      drop-shadow(-2px 0 0 rgba(56, 189, 248, 0.55));
+  }
+  65% {
+    transform: translate3d(2px, -1px, 0) scale(1.03);
+    filter: drop-shadow(-2px 0 0 rgba(242, 140, 40, 0.65));
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.03);
+    filter: none;
+  }
+}
+
+.group:hover .chromatic-hover {
+  animation: chromaticFlash 220ms steps(2, end) forwards;
+}
+
+/* 5. Secret Blueprint / After Effects Layer Outline Mode */
+html[data-blueprint="true"] section,
+html[data-blueprint="true"] article,
+html[data-blueprint="true"] header,
+html[data-blueprint="true"] footer {
+  outline: 1px dashed rgba(232, 93, 42, 0.35);
+  outline-offset: -1px;
+}
+
+html[data-blueprint="true"] button,
+html[data-blueprint="true"] a,
+html[data-blueprint="true"] input,
+html[data-blueprint="true"] textarea {
+  outline: 1px solid rgba(56, 189, 248, 0.3);
+  outline-offset: 1px;
+}
+
+html[data-blueprint="true"] main::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 55;
+  background-image:
+    linear-gradient(to right, rgba(232, 93, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 93, 42, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

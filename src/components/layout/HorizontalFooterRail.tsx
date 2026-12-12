@@ -3,7 +3,16 @@
 import React from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useActiveSection } from "@/context/ActiveSectionContext";
+import { StudioTimecode } from "@/components/ui/StudioTimecode";
 import { cn } from "@/lib/utils";
+
+const MARQUEE_ITEMS = [
+  "GSTRAFX — GFX & POSTER ART",
+  "GANSPUTRA — FULLSTACK ENGINEERING",
+  "GEXVEX — AMV & AFTER EFFECTS",
+  "JAKARTA GMT+7",
+  "AVAILABLE FOR COMMISSIONS",
+];
 
 export const HorizontalFooterRail = () => {
   const { activeIndex, goToIndex, nextSection, prevSection, sections } = useActiveSection();
@@ -13,9 +22,26 @@ export const HorizontalFooterRail = () => {
   const hasNext = activeIndex < sections.length - 1;
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t border-border">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-11 sm:h-12 flex items-center justify-between gap-4 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em]">
-        {/* Left: Current Chapter Indicator */}
+    <footer className="fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border">
+      {/* Infinite Kinetic Marquee Loop Strip */}
+      <div className="marquee-wrapper h-6 border-b border-border/70 overflow-hidden flex items-center bg-card/40 select-none">
+        <div className="marquee-track text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.22em] text-muted-foreground">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center gap-6 pr-6">
+              {MARQUEE_ITEMS.map((item, i) => (
+                <span key={`${dup}-${i}`} className="inline-flex items-center gap-6 whitespace-nowrap">
+                  <span>{item}</span>
+                  <span className="w-1 h-1 bg-primary" aria-hidden="true" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Navigation & Studio Monitor Rail */}
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-10 sm:h-11 flex items-center justify-between gap-4 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.16em]">
+        {/* Left: Current Chapter + Studio REC Monitor */}
         <div className="flex items-center gap-3 text-muted-foreground min-w-0">
           <span className="text-foreground font-semibold">
             {current?.index} / {String(sections.length).padStart(2, "0")}
@@ -24,6 +50,8 @@ export const HorizontalFooterRail = () => {
           <span className="hidden sm:inline truncate text-foreground/80">
             {current?.label}
           </span>
+          <span className="text-border">|</span>
+          <StudioTimecode />
         </div>
 
         {/* Center: Step Dots */}
@@ -75,4 +103,3 @@ export const HorizontalFooterRail = () => {
     </footer>
   );
 };
-
