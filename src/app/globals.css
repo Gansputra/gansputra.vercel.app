@@ -347,6 +347,86 @@ html[data-blueprint="true"] main::after {
   background-size: 48px 48px;
 }
 
+/* 6. IMAX Screening Room: Cinema Dissolve, Exit, Shutter & Slow Ken Burns */
+@keyframes cinemaDissolve {
+  0% {
+    opacity: 0;
+    transform: scale(1.035);
+    filter: brightness(0.35) blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0px);
+  }
+}
+
+.animate-cinema-dissolve {
+  animation: cinemaDissolve 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cinemaExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.97);
+    filter: brightness(0.2) blur(5px);
+  }
+}
+
+.animate-cinema-exit {
+  animation: cinemaExit 200ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes shutterFlash {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-shutter-flash {
+  animation: shutterFlash 260ms ease-out forwards;
+}
+
+@keyframes cinemaTextReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-cinema-text {
+  animation: cinemaTextReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-0.8%, -0.6%, 0);
+  }
+}
+
+.cinema-ken-burns {
+  animation: kenBurnsSlow 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
